@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./FilaEspera.css";
 import CadastroPaciente from "./Pacientes/CadastroPaciente.jsx";
 import ValidacaoSolicitacoes from "./ValidacaoSolicitacoes.jsx";
@@ -6,6 +6,7 @@ import AnalisarSolicitacao from "./AnalisarSolicitacao.jsx";
 import AgendaSecretaria from "./Secretaria/AgendaSecretaria.jsx";
 import AgendamentosSecretaria from "./Secretaria/AgendamentosSecretaria.jsx";
 import ComunicacaoWhatsapp from "./Secretaria/ComunicacaoWhatsapp.jsx";
+import Toast from "./Toast.jsx";
 
 import {
   LayoutDashboard,
@@ -23,7 +24,7 @@ import {
   X
 } from "lucide-react";
 
-import { listarFilaEspera, adicionarEntradaFila, alocarPaciente } from "./service/FilaEsperaService";
+import { listarFilaEspera, adicionarEntradaFila, alocarPaciente, buscarPacienteTriagem, listarProcedimentosTriagem } from "./service/FilaEsperaService";
 
 const prioridade = {
   Alta: 3,
@@ -69,6 +70,84 @@ function FilaEspera({ usuario, onLogout }) {
   const [aviso, setAviso] = useState("");
 
   const [novoPaciente, setNovoPaciente] = useState(criarFormularioVazio());
+  const [pacienteSelecionado, setPacienteSelecionado] = useState(null);
+  const [identificador, setIdentificador] = useState("");
+  const [erroBusca, setErroBusca] = useState("");
+  const [buscando, setBuscando] = useState(false);
+  const [resultados, setResultados] = useState([]);
+  const [buscaConcluida, setBuscaConcluida] = useState(false);
+  const [indiceAtivo, setIndiceAtivo] = useState(-1);
+  const temporizadorBusca = useRef(null);
+  const [catalogo, setCatalogo] = useState([]);
+  const [estadoCatalogo, setEstadoCatalogo] = useState("carregando");
+  const buscaAtual = useRef(0);
+
+  useEffect(() => () => { clearTimeout(temporizadorBusca.current); buscaAtual.current++; }, []);
+
+  useEffect(() => {
+    if (!modalAberto) return;
+    let ativa = true;
+    listarProcedimentosTriagem().then((dados) => {
+      if (ativa) { setCatalogo(dados); setEstadoCatalogo(dados.length ? "pronto" : "vazio"); }
+    }).catch(() => { if (ativa) setEstadoCatalogo("erro"); });
+    return () => { ativa = false; };
+  }, [modalAberto]);
+
+  function abrirTriagem() {
+    buscaAtual.current++;
+    clearTimeout(temporizadorBusca.current);
+    setNovoPaciente(criarFormularioVazio());
+    setPacienteSelecionado(null);
+    setIdentificador("");
+    setResultados([]);
+    setBuscaConcluida(false);
+    setErroBusca("");
+    setErroCadastro("");
+    setBuscando(false);
+    setEstadoCatalogo("carregando");
+    setCatalogo([]);
+    setTelaAtiva("fila");
+    setModalAberto(true);
+  }
+
+  function fecharTriagem() {
+    buscaAtual.current++;
+    clearTimeout(temporizadorBusca.current);
+    setModalAberto(false);
+  }
+
+  function alterarBusca(valor) {
+    const sequencia = ++buscaAtual.current;
+    clearTimeout(temporizadorBusca.current);
+    setIdentificador(valor);
+    setPacienteSelecionado(null);
+    setResultados([]);
+    setIndiceAtivo(-1);
+    setErroBusca("");
+    setBuscaConcluida(false);
+    setBuscando(Boolean(valor.trim()));
+    if (!valor.trim()) return;
+    temporizadorBusca.current = setTimeout(async () => {
+      try {
+        const dados = await buscarPacienteTriagem(valor.trim());
+        if (sequencia === buscaAtual.current) { setResultados(dados); setBuscaConcluida(true); }
+      } catch {
+        if (sequencia === buscaAtual.current) setErroBusca("Não foi possível buscar o paciente. Tente novamente.");
+      } finally {
+        if (sequencia === buscaAtual.current) setBuscando(false);
+      }
+    }, 200);
+  }
+
+  function selecionarPaciente(paciente) {
+    buscaAtual.current++;
+    clearTimeout(temporizadorBusca.current);
+    setPacienteSelecionado(paciente);
+    setIdentificador(`${paciente.nomeCompleto} — ${paciente.cpf}`);
+    setResultados([]);
+    setBuscaConcluida(false);
+    setBuscando(false);
+  }
 
   const procedimentos = [
     ...new Set(pacientes.map((p) => p.procedimento).filter(Boolean))
@@ -193,11 +272,12 @@ function FilaEspera({ usuario, onLogout }) {
   async function adicionarPaciente(evento) {
     evento.preventDefault();
     if (salvando) return;
+    setAviso("");
     setErroCadastro("");
-    const pacienteId = numeroId(novoPaciente.pacienteId);
+    const pacienteId = numeroId(pacienteSelecionado?.id);
     const procedimentoId = numeroId(novoPaciente.procedimentoId);
     if (!pacienteId || !procedimentoId) {
-      setErroCadastro("Informe o número de cadastro do paciente e o código de um procedimento já cadastrado.");
+      setErroCadastro("Selecione um paciente e um procedimento válido.");
       return;
     }
 
@@ -228,6 +308,7 @@ function FilaEspera({ usuario, onLogout }) {
 
   async function agendarPaciente(paciente) {
     if (alocandoId !== null) return;
+    setAviso("");
     if (!window.confirm(`Alocar ${paciente.nome} e atualizar o status da fila? Essa ação NÃO cria agendamento.`)) {
       return;
     }
@@ -442,10 +523,7 @@ function FilaEspera({ usuario, onLogout }) {
 
             <button
               className="botao-primario"
-              onClick={() => {
-                setErroCadastro("");
-                setModalAberto(true);
-              }}
+              onClick={() => abrirTriagem()}
             >
               <UserPlus size={16} />
               Nova triagem
@@ -671,57 +749,42 @@ function FilaEspera({ usuario, onLogout }) {
         )}
       </div>
 
-      {aviso && (
-        <div className="notificacao" role="status">
-          <span>{aviso}</span>
-
-          <button onClick={() => setAviso("")}>
-            <X size={17} />
-          </button>
-        </div>
-      )}
+      {aviso && <Toast key={aviso} mensagem={aviso} aoFechar={() => setAviso("")} />}
 
       {modalAberto && (
         <div className="modal-fundo">
-          <div className="modal">
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-triagem">
             <div className="modal-cabecalho">
-              <h2>Nova triagem</h2>
-              <button type="button" disabled={salvando} onClick={() => setModalAberto(false)}>
+              <h2 id="titulo-triagem">Nova triagem</h2>
+              <button type="button" aria-label="Fechar" disabled={salvando} onClick={fecharTriagem}>
                 <X size={21} />
               </button>
             </div>
 
             <p className="modal-descricao">
-              Informe o número do cadastro existente do paciente e o código do procedimento.
-              Não é necessário informar ID de triagem.
+              Busque o paciente pelo CPF ou número do prontuário e selecione o procedimento clínico.
             </p>
 
             <form onSubmit={adicionarPaciente}>
-              <label>
-                Número de cadastro do paciente *
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  step="1"
-                  placeholder="Ex.: 1"
-                  value={novoPaciente.pacienteId}
-                  onChange={(e) => setNovoPaciente({ ...novoPaciente, pacienteId: e.target.value })}
-                />
+              <label>Identificação do paciente *
+                <input role="combobox" aria-autocomplete="list" aria-expanded={resultados.length > 0} aria-controls="resultados-pacientes" aria-activedescendant={indiceAtivo >= 0 ? `paciente-opcao-${indiceAtivo}` : undefined} placeholder="CPF ou número do prontuário" value={identificador} onChange={(e) => alterarBusca(e.target.value)} onKeyDown={(e) => {
+                  if (e.key === "ArrowDown" && resultados.length) { e.preventDefault(); setIndiceAtivo((atual) => Math.min(atual + 1, resultados.length - 1)); }
+                  if (e.key === "ArrowUp" && resultados.length) { e.preventDefault(); setIndiceAtivo((atual) => Math.max(atual - 1, 0)); }
+                  if (e.key === "Enter" && indiceAtivo >= 0) { e.preventDefault(); selecionarPaciente(resultados[indiceAtivo]); }
+                  if (e.key === "Escape") { setResultados([]); setIndiceAtivo(-1); }
+                }} />
               </label>
-
-              <label>
-                Código do procedimento *
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  step="1"
-                  placeholder="Ex.: 2"
-                  value={novoPaciente.procedimentoId}
-                  onChange={(e) => setNovoPaciente({ ...novoPaciente, procedimentoId: e.target.value })}
-                />
+              {resultados.length > 0 && <ul id="resultados-pacientes" className="triagem-resultados" role="listbox">{resultados.map((p, i) => <li id={`paciente-opcao-${i}`} role="option" aria-selected={i === indiceAtivo} key={p.id} onMouseDown={(e) => e.preventDefault()} onClick={() => selecionarPaciente(p)}>{p.nomeCompleto} — CPF: {p.cpf}{p.numeroProntuario ? ` — Prontuário: ${p.numeroProntuario}` : ""}</li>)}</ul>}
+              {buscando && <p role="status">Buscando pacientes...</p>}
+              {buscaConcluida && resultados.length === 0 && !pacienteSelecionado && <p role="status">Nenhum paciente encontrado.</p>}
+              {erroBusca && <p role="alert">{erroBusca}</p>}
+              <label>Procedimento *
+                <select required value={novoPaciente.procedimentoId} onChange={(e) => setNovoPaciente({ ...novoPaciente, procedimentoId: e.target.value })}>
+                  <option value="">Selecione um procedimento</option>
+                  {catalogo.map((item) => <option key={item.id} value={item.id}>{item.nome}{item.especialidade ? ` — ${item.especialidade}` : ""}</option>)}
+                </select>
               </label>
+              {estadoCatalogo !== "pronto" && <p role="status">{estadoCatalogo === "carregando" ? "Carregando procedimentos..." : estadoCatalogo === "vazio" ? "Nenhum procedimento ativo cadastrado." : "Não foi possível carregar os procedimentos. Feche e abra o modal para tentar novamente."}</p>}
 
               <label>
                 Dente (opcional)
@@ -793,14 +856,14 @@ function FilaEspera({ usuario, onLogout }) {
                   type="button"
                   className="botao-secundario"
                   disabled={salvando}
-                  onClick={() => setModalAberto(false)}
+                  onClick={fecharTriagem}
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   className="botao-primario"
-                  disabled={salvando}
+                  disabled={salvando || !pacienteSelecionado || !novoPaciente.procedimentoId || estadoCatalogo !== "pronto"}
                 >
                   {salvando ? "Salvando..." : "Salvar triagem"}
                 </button>

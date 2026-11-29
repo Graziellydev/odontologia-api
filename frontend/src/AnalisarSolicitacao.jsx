@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Info, ListOrdered, RefreshCw } from "lucide-react";
 import { api } from "./api.js";
 import { recusarSolicitacao, aprovarSolicitacao, mensagemErroSolicitacao } from "./services/solicitacaoService.js";
+import Toast from "./Toast.jsx";
 import "./AnalisarSolicitacao.css";
 
 const ROTULOS_STATUS = {
@@ -254,7 +255,7 @@ export default function AnalisarSolicitacao({
         </div>
       </div>
 
-      {sucesso && <p className="analise-feedback analise-feedback-sucesso" role="status">{sucesso}</p>}
+      {sucesso && <Toast key={sucesso} mensagem={sucesso} aoFechar={() => setSucesso("")} />}
       {erroDecisao && !modal && <p className="analise-feedback analise-feedback-erro" role="alert">{erroDecisao}</p>}
       <div className="analise-colunas">
         <div className="analise-coluna">

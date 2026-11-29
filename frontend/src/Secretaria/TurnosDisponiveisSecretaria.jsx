@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Lock, RefreshCw, Trash2, Unlock } from 'lucide-react'
+import Toast from '../Toast.jsx'
 import {
   bloquearTurno,
   desbloquearVaga,
@@ -100,6 +101,7 @@ function TurnosDisponiveisSecretaria({ aoAgendar }) {
 
   async function confirmarBloqueio(event) {
     event.preventDefault()
+    setAviso('')
     if (!bloqueando) return
     setOperacaoId(`${bloqueando.cadeiraId}-${bloqueando.data}-${bloqueando.turno}`)
     setErro('')
@@ -122,6 +124,7 @@ function TurnosDisponiveisSecretaria({ aoAgendar }) {
   }
 
   async function desbloquear(item) {
+    setAviso('')
     setOperacaoId(`${item.cadeiraId}-${item.data}-${item.turno}`)
     setErro('')
     try {
@@ -137,6 +140,7 @@ function TurnosDisponiveisSecretaria({ aoAgendar }) {
 
   async function excluir(item) {
     if (!window.confirm(`Excluir a vaga da cadeira ${item.cadeiraNumero} em ${dateLabel(item.data)}?`)) return
+    setAviso('')
     setOperacaoId(`${item.cadeiraId}-${item.data}-${item.turno}`)
     setErro('')
     try {
@@ -173,7 +177,7 @@ function TurnosDisponiveisSecretaria({ aoAgendar }) {
       </header>
 
       {erro && <p className="turnos-mensagem erro" role="alert">{erro}</p>}
-      {aviso && <p className="turnos-mensagem sucesso" role="status">{aviso}</p>}
+      {aviso && <Toast key={aviso} mensagem={aviso} aoFechar={() => setAviso('')} />}
 
       <section className="turnos-grade-painel" aria-label="Grade semanal de turnos">
         <div className="turnos-grade-topo">

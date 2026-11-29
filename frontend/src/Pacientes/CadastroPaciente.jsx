@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { obterHeadersCsrf } from "../api.js";
 import "./CadastroPaciente.css";
+import Toast from "../Toast.jsx";
 
 const formularioInicial = {
   nomeCompleto: "",
@@ -140,7 +141,7 @@ function CadastroPaciente({ nomeUsuario, onLogout, integrado = false }) {
           </p>
         </div>
 
-        {mensagem && (
+        {mensagem?.tipo === "erro" && (
           <div
             className={`cadastro-mensagem ${mensagem.tipo}`}
             role="status"
@@ -148,6 +149,8 @@ function CadastroPaciente({ nomeUsuario, onLogout, integrado = false }) {
             {mensagem.texto}
           </div>
         )}
+
+        {mensagem?.tipo === "sucesso" && <Toast key={mensagem.texto} mensagem={mensagem.texto} aoFechar={() => setMensagem(null)} />}
 
         <form
           className="cadastro-formulario"

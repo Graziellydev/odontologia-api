@@ -2,17 +2,19 @@ package br.com.unicatolica.odontologia_api.notificacoes.webhook;
 
 import br.com.unicatolica.odontologia_api.notificacoes.service.Lembrete24hService;
 import br.com.unicatolica.odontologia_api.notificacoes.service.NotificacaoConclusaoService;
+import br.com.unicatolica.odontologia_api.notificacoes.repository.Lembrete24hRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.condition.EnabledIf;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
@@ -23,24 +25,29 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.Future;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
+import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@EnabledIfEnvironmentVariable(named = "RF009_PG_URL",
-        matches = "jdbc:postgresql://127\\.0\\.0\\.1:55432/odontologia_rf009_test")
+@ActiveProfiles("supabase-test")
+@TestPropertySource(properties = "app.whatsapp.webhook-token=rf009-webhook-test-token")
+@EnabledIf("credenciaisDisponiveis")
 class WebhookWhatsappPostgresIntegrationTest {
-
-    private static final String URL_ISOLADA = "jdbc:postgresql://127.0.0.1:55432/odontologia_rf009_test";
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private MockMvc mvc;
     @Autowired private Lembrete24hService lembretes;
     @Autowired private NotificacaoConclusaoService conclusao;
+    @MockitoSpyBean private Lembrete24hRepository lembreteRepository;
 
     private Long usuarioId;
     private Long pacienteId;
@@ -66,19 +73,25 @@ class WebhookWhatsappPostgresIntegrationTest {
     private final List<Long> cadeirasOfertaExtra = new ArrayList<>();
     private final List<Long> procedimentosOfertaExtra = new ArrayList<>();
 
-    @DynamicPropertySource
-    static void configurarBancoIsolado(DynamicPropertyRegistry properties) {
-        String url = System.getenv("RF009_PG_URL");
-        if (!URL_ISOLADA.equals(url)) {
-            throw new IllegalStateException("RF009_PG_URL must target the disposable RF009 database.");
+    static boolean credenciaisDisponiveis() {
+        Properties locais = new Properties();
+        for (Path caminho : List.of(Path.of("../.env"), Path.of(".env"))) {
+            if (Files.isRegularFile(caminho)) {
+                try (var leitor = Files.newBufferedReader(caminho)) { locais.load(leitor); }
+                catch (IOException erro) { return false; }
+            }
         }
-        properties.add("spring.datasource.url", () -> url);
-        properties.add("spring.datasource.username", () -> "postgres");
-        properties.add("spring.datasource.password", () -> "");
-        properties.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
-        properties.add("spring.flyway.enabled", () -> "true");
-        properties.add("spring.security.user.password", () -> "rf009-test-only");
-        properties.add("app.whatsapp.webhook-token", () -> "rf009-webhook-test-token");
+        return valorConfigurado(locais, "SUPABASE_TEST_JDBC_URL", "DB_URL")
+                && valorConfigurado(locais, "SUPABASE_TEST_USERNAME", "DB_USERNAME")
+                && valorConfigurado(locais, "SUPABASE_TEST_PASSWORD", "DB_PASSWORD");
+    }
+
+    private static boolean valorConfigurado(Properties locais, String especifico, String geral) {
+        return List.of(especifico, geral).stream().anyMatch(chave -> {
+            String valor = System.getenv(chave);
+            if (valor == null || valor.isBlank()) valor = locais.getProperty(chave);
+            return valor != null && !valor.isBlank();
+        });
     }
 
     @BeforeEach
@@ -91,9 +104,8 @@ class WebhookWhatsappPostgresIntegrationTest {
         cadeirasOfertaExtra.clear();
         procedimentosOfertaExtra.clear();
         String sufixo = UUID.randomUUID().toString().replace("-", "");
-        long cpfNumero = Math.abs((long) sufixo.hashCode()) + 10_000_000_000L;
-        String cpf = String.format("%011d", cpfNumero % 100_000_000_000L);
-        telefone = String.format("119%08d", Math.abs((long) sufixo.hashCode()) % 100_000_000L);
+        String cpf = cpfDisponivel();
+        telefone = telefoneDisponivel();
         dataConsulta = LocalDate.now().plusDays(1);
 
         usuarioId = inserirId("INSERT INTO usuarios (nome,email,senha_hash,perfil) VALUES (?,?,?,'ALUNO') RETURNING id",
@@ -114,7 +126,7 @@ class WebhookWhatsappPostgresIntegrationTest {
                 INSERT INTO turmas (disciplina_id,semestre_letivo,codigo_turma)
                 VALUES (?,'2026.2',?) RETURNING id
                 """, disciplinaId, "RF009-" + sufixo);
-        cadeiraId = inserirId("INSERT INTO cadeiras (numero) VALUES (?) RETURNING id", sufixo.substring(0, 8));
+        cadeiraId = inserirId("INSERT INTO cadeiras (numero) VALUES (?) RETURNING id", numeroCadeira());
         vagaId = inserirId("INSERT INTO vagas (cadeira_id,data,turno) VALUES (?,?,'MANHA') RETURNING id",
                 cadeiraId, dataConsulta);
         filaId = inserirId("""
@@ -173,6 +185,11 @@ class WebhookWhatsappPostgresIntegrationTest {
 
     @Test
     void criaLembreteD1EImpedeDuplicidadeEmExecucoesConcorrentes() throws Exception {
+        var candidatos = lembreteRepository.listarCandidatos(dataConsulta).stream()
+                .filter(candidato -> consultaId.equals(candidato.consultaId())).toList();
+        assertEquals(1, candidatos.size());
+        // O serviço continuará exercitando o INSERT real e concorrente, mas só para a fixture.
+        doReturn(candidatos).when(lembreteRepository).listarCandidatos(dataConsulta);
         var inicio = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
             var primeira = executor.submit(() -> { inicio.await(); return lembretes.processar(LocalDate.now()); });
@@ -300,22 +317,22 @@ class WebhookWhatsappPostgresIntegrationTest {
                 + "AND consulta_id=? AND tipo_mensagem='OFERTA_VAGA_DESISTENCIA'",
                 pacientesOferta.get(1), consultaId);
 
-        Long cadeiraExtra = inserirId("INSERT INTO cadeiras (numero) VALUES (?) RETURNING id", "RF009XTRA");
+        Long cadeiraExtra = inserirId("INSERT INTO cadeiras (numero) VALUES (?) RETURNING id", numeroCadeira());
+        cadeirasOfertaExtra.add(cadeiraExtra);
         Long vagaExtra = inserirId("INSERT INTO vagas (cadeira_id,data,turno) VALUES (?,?, 'TARDE') RETURNING id",
                 cadeiraExtra, dataConsulta.plusDays(2));
+        vagasOfertaExtra.add(vagaExtra);
         Long consultaExtra = inserirId("""
                 INSERT INTO consultas (paciente_id,aluno_id,turma_id,procedimento_id,dente,classe,vaga_id,
                     fila_espera_id,status_consulta)
                 VALUES (?,?,?,?, '11','I',?,?,'CANCELADO_PACIENTE') RETURNING id
                 """, pacienteId, usuarioId, turmaId, procedimentoId, vagaExtra, filaId);
+        consultasOferta.add(consultaExtra);
         jdbc.update("""
                 INSERT INTO notificacoes_whatsapp
                     (paciente_id,consulta_id,tipo_mensagem,conteudo_mensagem,status_envio)
                 VALUES (?,?,'OFERTA_VAGA_DESISTENCIA','Oferta de teste','PENDENTE')
                 """, pacientesOferta.get(1), consultaExtra);
-        consultasOferta.add(consultaExtra);
-        vagasOfertaExtra.add(vagaExtra);
-        cadeirasOfertaExtra.add(cadeiraExtra);
 
         var inicio = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
@@ -347,7 +364,7 @@ class WebhookWhatsappPostgresIntegrationTest {
         jdbc.update("UPDATE fila_espera SET dente='12' WHERE id=?", filasOferta.get(3));
         jdbc.update("UPDATE fila_espera SET classe='II' WHERE id=?", filasOferta.get(4));
         Long outroProcedimento = inserirId("INSERT INTO procedimentos (nome,especialidade) VALUES (?,?) RETURNING id",
-                "RF009 procedimento incompatível", "Odontologia");
+                "RF009 incompatível " + UUID.randomUUID(), "Odontologia");
         procedimentosOfertaExtra.add(outroProcedimento);
         jdbc.update("UPDATE fila_espera SET procedimento_id=? WHERE id=?", outroProcedimento, filasOferta.get(5));
 
@@ -369,10 +386,10 @@ class WebhookWhatsappPostgresIntegrationTest {
     @Test
     void rejeitaTelefoneInvalidoSemCorrespondenciaEAmbiguidadeSemMutarConsultas() throws Exception {
         postarComTelefone("12", "1", "TELEFONE_INVALIDO");
-        postarComTelefone("5511888888888", "1", "NAO_ENCONTRADA");
+        postarComTelefone(telefoneDisponivel(), "1", "NAO_ENCONTRADA");
         criarLembrete();
 
-        cadeiraAmbiguaId = inserirId("INSERT INTO cadeiras (numero) VALUES (?) RETURNING id", "AMBIGUA1");
+        cadeiraAmbiguaId = inserirId("INSERT INTO cadeiras (numero) VALUES (?) RETURNING id", numeroCadeira());
         vagaAmbiguaId = inserirId("INSERT INTO vagas (cadeira_id,data,turno) VALUES (?,?, 'TARDE') RETURNING id",
                 cadeiraAmbiguaId, dataConsulta.plusDays(1));
         consultaAmbiguaId = inserirId("""
@@ -402,20 +419,42 @@ class WebhookWhatsappPostgresIntegrationTest {
     }
 
     private void criarPacienteNaFila(String nome) {
-        String sufixo = UUID.randomUUID().toString().replace("-", "");
-        String cpf = String.format("%011d", (Math.abs((long) sufixo.hashCode()) + 10_000_000_000L) % 100_000_000_000L);
-        String contato = String.format("119%08d", Math.abs((long) sufixo.hashCode()) % 100_000_000L);
+        String cpf = cpfDisponivel();
+        String contato = telefoneDisponivel();
         Long novoPaciente = inserirId("""
                 INSERT INTO pacientes (nome_completo,cpf,data_nascimento,telefone,bairro,cidade,uf)
                 VALUES (?,?,DATE '1990-01-01',?,'Teste','Fortaleza','CE') RETURNING id
                 """, nome, cpf, contato);
+        pacientesOferta.add(novoPaciente);
         Long novaFila = inserirId("""
                 INSERT INTO fila_espera (paciente_id,procedimento_id,dente,classe,nivel_urgencia,status_fila)
                 VALUES (?,?,'11','I','ALTA','AGUARDANDO') RETURNING id
                 """, novoPaciente, procedimentoId);
-        pacientesOferta.add(novoPaciente);
         filasOferta.add(novaFila);
         telefonesOferta.add(contato);
+    }
+
+    private String cpfDisponivel() {
+        String cpf;
+        do {
+            cpf = String.format("%011d", java.util.concurrent.ThreadLocalRandom.current().nextLong(100_000_000_000L));
+        } while (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM pacientes WHERE cpf=?)", Boolean.class, cpf)));
+        return cpf;
+    }
+
+    private String telefoneDisponivel() {
+        String numero;
+        do {
+            numero = String.format("119%08d", java.util.concurrent.ThreadLocalRandom.current().nextInt(100_000_000));
+        } while (Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM pacientes
+                WHERE regexp_replace(telefone, '[^0-9]', '', 'g') IN (?, ?))
+                """, Boolean.class, numero, "55" + numero)));
+        return numero;
+    }
+
+    private String numeroCadeira() {
+        return "T" + UUID.randomUUID().toString().replace("-", "").substring(0, 9);
     }
 
     private String respostaOferta(String numero) throws Exception {

@@ -280,6 +280,19 @@ body {
 .aplicacao .notificacao button { background: transparent; border: 0; padding: 4px; display: inline-flex; color: #fff; }
 
 /* Formulário de triagem */
+.aplicacao .triagem-resultados { list-style: none; padding: 0; margin: -8px 0 0; max-height: 200px; overflow-y: auto; border: 1px solid #e3e8eb; border-radius: 6px; background: #fff; }
+.aplicacao .triagem-resultados li { padding: 10px; cursor: pointer; color: #354653; }
+.aplicacao .triagem-resultados li:hover, .aplicacao .triagem-resultados li[aria-selected="true"] { background: #fff1e8; }
+.aplicacao .triagem-paciente {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid #E3E8EB;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
 .aplicacao .modal-fundo { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center; align-items: center; background: rgb(20 29 36 / 58%); padding: 18px; }
 .aplicacao .modal { display: block; flex: none; width: min(500px, 100%); max-width: 500px; max-height: min(92vh, 900px); overflow: auto; padding: 24px 26px 20px; background: #fff !important; color: #2c3e4c !important; border-radius: 12px; border: 0; box-shadow: 0 24px 60px #15273538; text-align: left; }
 .aplicacao .modal-cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 5px; }

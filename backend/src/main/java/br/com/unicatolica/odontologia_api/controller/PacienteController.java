@@ -8,12 +8,31 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.time.LocalDate;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 // @RestController: Define que esta classe e um controller REST que devolve dados (JSON)
 // @RequestMapping("/api/pacientes"): Define a rota/URL base para os endpoints de paciente
 @RestController
 @RequestMapping("/api/pacientes")
 public class PacienteController {
+
+    public record PacienteTriagem(Long id, String nomeCompleto, String cpf, String numeroProntuario,
+                                   LocalDate dataNascimento) {
+        static PacienteTriagem de(Paciente p) {
+            return new PacienteTriagem(p.getId(), p.getNomeCompleto(), p.getCpf(), p.getNumeroProntuario(), p.getDataNascimento());
+        }
+    }
+
+    @GetMapping("/consulta-triagem")
+    @PreAuthorize("hasAuthority('SECRETARIA')")
+    public ResponseEntity<?> consultarTriagem(@RequestParam String termo) {
+        try {
+            return ResponseEntity.ok(pacienteService.buscarParaTriagem(termo).stream().map(PacienteTriagem::de).toList());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 
     // Injecao do Service com as regras de negocio
     @Autowired
