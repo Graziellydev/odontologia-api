@@ -1,0 +1,6 @@
+.toast-confirmacao { position: fixed; bottom: 24px; right: 24px; z-index: 1100; max-width: min(390px, calc(100vw - 48px)); display: flex; align-items: center; gap: 16px; padding: 15px 16px; border-radius: 10px; background: #24323a; color: #fff; box-shadow: 0 12px 32px #19252b40; font-family: Lato, sans-serif; animation: toast-entrada .2s ease-out; }
+.toast-confirmacao button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 22px; }
+@keyframes toast-entrada { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.toast-confirmacao.toast-saindo { animation: toast-saida .2s ease-in forwards; }
+@keyframes toast-saida { to { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .toast-confirmacao, .toast-confirmacao.toast-saindo { animation: none; } }

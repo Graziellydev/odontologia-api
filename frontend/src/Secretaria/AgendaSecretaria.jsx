@@ -6,6 +6,7 @@ import TabelaHistoricoAusencias from './TabelaHistoricoAusencias.jsx'
 import TurnosDisponiveisSecretaria from './TurnosDisponiveisSecretaria.jsx'
 import AgendamentosSecretaria from './AgendamentosSecretaria.jsx'
 import './AgendaSecretaria.css'
+import Toast from '../Toast.jsx'
 
 function mensagemDeErro(erro) {
   if (erro?.status >= 500 || erro?.response?.status >= 500) return 'Servico da agenda indisponivel. Tente novamente em instantes.'
@@ -111,7 +112,7 @@ function AgendaSecretaria() {
         aoAlterar={() => setAtualizacaoAgenda((valor) => valor + 1)}
       />
 
-      {sucesso && <div className="mensagem mensagem-sucesso" role="status">{sucesso}</div>}
+      {sucesso && <Toast key={sucesso} mensagem={sucesso} aoFechar={() => setSucesso('')} />}
       {erro && (
         <div className="mensagem mensagem-erro" role="alert">
           <span>{erro}</span>

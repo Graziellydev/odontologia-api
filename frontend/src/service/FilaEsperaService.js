@@ -50,6 +50,17 @@ export async function consultarTempoMedio() {
   return resposta.data;
 }
 
+export async function buscarPacienteTriagem(termo) {
+  const resposta = await api.get("/pacientes/consulta-triagem", { params: { termo } });
+  return resposta.data;
+}
+
+export async function listarProcedimentosTriagem() {
+  const resposta = await api.get("/fila-espera/catalogo-procedimentos");
+  if (!Array.isArray(resposta.data)) throw new Error("Catálogo inválido");
+  return resposta.data;
+}
+
 export async function adicionarEntradaFila(dados) {
   const resposta = await api.post("/fila-espera", dados);
   return resposta.data;

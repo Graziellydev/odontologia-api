@@ -70,6 +70,14 @@ public class PacienteService {
         return pacienteRepository.findByCpf(cpf);
     }
 
+    public List<Paciente> buscarParaTriagem(String valor) {
+        if (valor == null || valor.isBlank() || valor.trim().length() > 30)
+            throw new IllegalArgumentException("Identificador inválido.");
+        String termo = valor.trim();
+        String cpf = termo.matches("[0-9.\\-]+") ? termo.replace(".", "").replace("-", "") : "";
+        return pacienteRepository.buscarPrefixoTriagem(cpf, termo);
+    }
+
     // Atualiza os dados cadastrais de um paciente existente
     public Paciente atualizar(Long id, Paciente pacienteAtualizado) {
         return pacienteRepository.findById(id).map(paciente -> {

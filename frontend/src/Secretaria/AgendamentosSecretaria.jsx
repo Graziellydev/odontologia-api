@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import Toast from '../Toast.jsx'
 import { Bell, CalendarPlus, Eye, RefreshCw, Search, X } from 'lucide-react'
 import {
   cancelarAgendamento,
@@ -46,6 +47,7 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
   const [agendamentos, setAgendamentos] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [sucesso, setSucesso] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const [filtroData, setFiltroData] = useState('')
   const [filtroAluno, setFiltroAluno] = useState('')
@@ -246,6 +248,7 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
 
   async function confirmarNovo(evento) {
     evento.preventDefault()
+    setSucesso('')
     const [alunoId, turmaId] = form.alunoTurma.split(':')
     const cadeira = cadeirasDisponiveis.find((item) => String(item.cadeiraId) === form.cadeiraId)
     if (!form.filaId || !alunoId || !turmaId || !form.data || !form.turno || !cadeira) {
@@ -260,6 +263,7 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
         cadeiraId: Number(form.cadeiraId), data: form.data, turno: form.turno,
       })
       setComprovante(resultado)
+      setSucesso('Agendamento realizado com sucesso.')
       fecharNovo()
       await atualizar()
       aoAlterar?.()
@@ -279,8 +283,10 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
   async function confirmarCancelamento(consulta) {
     if (!window.confirm(`Cancelar a consulta de ${consulta.paciente} em ${dataBR(consulta.data)} (${turnoBR(consulta.turno)})? O paciente retornará à fila.`)) return
     setErro('')
+    setSucesso('')
     try {
       await cancelarAgendamento(consulta.id)
+      setSucesso('Agendamento cancelado com sucesso.')
       await atualizar()
       aoAlterar?.()
     } catch (falha) {
@@ -290,6 +296,7 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
 
   async function confirmarRemarcacao(evento) {
     evento.preventDefault()
+    setSucesso('')
     const vaga = cadeirasRemarcacao.find((item) => item.turno === novaVaga.turno
       && String(item.cadeiraId) === novaVaga.cadeiraId)
     if (!vaga) {
@@ -301,6 +308,7 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
     try {
       const resultado = await remarcarAgendamento(remarcando.id, novaVaga)
       setComprovante(resultado)
+      setSucesso('Agendamento remarcado com sucesso.')
       setRemarcando(null)
       setNovaVaga({ data: '', turno: '', cadeiraId: '' })
       await atualizar()
@@ -356,6 +364,7 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
         </button>
       </header>
 
+      {sucesso && <Toast key={sucesso} mensagem={sucesso} aoFechar={() => setSucesso('')} />}
       {erro && <div className="agendamento-alerta erro" role="alert">{erro}</div>}
 
       <section className="agendamento-filtros" aria-label="Filtros de agendamentos">
