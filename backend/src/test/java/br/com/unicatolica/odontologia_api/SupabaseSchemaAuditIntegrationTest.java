@@ -25,6 +25,7 @@ class SupabaseSchemaAuditIntegrationTest {
 
     @Test
     void migrationsAteV14EstaoAplicadasEValidasSemAlterarOBanco() {
+        // Flyway usa o DataSource do contexto; não instancia nem mantém outro pool.
         Flyway.configure()
                 .dataSource(dataSource)
                 .locations("classpath:db/migration")

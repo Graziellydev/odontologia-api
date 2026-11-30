@@ -82,8 +82,8 @@ public interface FilaEsperaRepository
                     WHEN 'BAIXA' THEN 4
                     ELSE 5
                 END,
-                f.data_entrada_fila ASC,
-                f.prioridade_reagendamento DESC
+                f.prioridade_reagendamento DESC,
+                f.data_entrada_fila ASC
             """, nativeQuery = true)
     List<FilaEsperaItemDTO> pesquisarFila(
             @Param("procedimentoId") Long procedimentoId,

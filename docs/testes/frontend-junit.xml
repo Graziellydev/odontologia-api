@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="registro de falta confirmado pela agenda" time="0.468088" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="reagendamento por falta confirmado pela agenda" time="0.271072" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="registro de falta falho pela agenda" time="0.242220" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="reagendamento por falta falho pela agenda" time="0.278380" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="bloquear turno confirma" time="0.361566" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="bloquear turno sem sucesso falso" time="0.360593" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="desbloquear turno confirma" time="0.092179" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="desbloquear turno sem sucesso falso" time="0.079803" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="remover turno confirma" time="0.092514" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="remover turno sem sucesso falso" time="0.094603" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="cancelamento de consulta confirmado" time="0.075200" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="cancelamento de consulta falho" time="0.096861" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="criação de agendamento preserva comprovante" time="0.448548" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="criação de agendamento falha" time="0.458194" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="remarcação preserva comprovante" time="0.458216" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="remarcação falha" time="0.524538" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="criação de turnos confirmada" time="0.110694" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="criação de turnos falha" time="0.091621" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\agenda-confirmacoes.test.mjs"/>
+	<testcase name="abre a página contextual, registra evolução assinada e inclui adendo" time="1.594371" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf004.test.mjs"/>
+	<testcase name="mostra bloqueio sem expor dados clínicos quando o histórico retorna 403" time="0.027887" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf004.test.mjs"/>
+	<testcase name="exibe estado vazio quando não há consultas vinculadas" time="0.014547" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf004.test.mjs"/>
+	<testcase name="carrega workspace, filtros, detalhes da vaga, link wa.me e simulação persistida" time="0.245200" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf009.test.mjs"/>
+	<testcase name="filtra, pagina, prepara lembretes e mostra erro de consulta" time="0.311534" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf009.test.mjs"/>
+	<testcase name="desabilita ações sem telefone válido e permite seleção por linha" time="0.094957" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf009.test.mjs"/>
+	<testcase name="mostra estado vazio quando não existem notificações" time="0.015328" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf009.test.mjs"/>
+	<testcase name="modal de agendamentos compartilha link, desabilita telefone ausente, atualiza e exibe falha da simulação" time="0.186441" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf009.test.mjs"/>
+	<testcase name="T08 recusa sem paciente, preserva observacao e bloqueia nova decisao" time="0.720459" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 justificativa ausente ou em branco nao chama PATCH" time="0.203866" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 limite de 5000 e contrato validado antes de enviar" time="0.000663" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 envio duplicado e bloqueado" time="0.630333" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 erro HTTP 400 sem falso sucesso nem segredo" time="0.564150" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 erro HTTP 401 sem falso sucesso nem segredo" time="0.559663" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 erro HTTP 403 sem falso sucesso nem segredo" time="0.581088" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 erro HTTP 404 sem falso sucesso nem segredo" time="0.576910" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 erro HTTP 409 sem falso sucesso nem segredo" time="0.577330" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 erro HTTP 503 sem falso sucesso nem segredo" time="0.563266" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 sem permissao nao habilita recusa" time="0.011092" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 solicitacao ja RECUSADO bloqueia recusa visual e chamada da API" time="0.007396" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 solicitacao ja APROVADO_E_ALOCADO bloqueia recusa visual e chamada da API" time="0.006305" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 justificativa nula bloqueada no cliente antes da API" time="0.000363" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 justificativa vazia bloqueada no cliente antes da API" time="0.000145" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 justificativa espacos bloqueada no cliente antes da API" time="0.000095" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 shell atualiza tabela, indicadores e preserva filtros apos recusa" time="1.153088" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T09 sem selecao nao habilita aprovacao nem envia PATCH" time="0.024703" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T09 confirma paciente, usa somente aprovacao e impede repetir" time="0.199899" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T09 conflito de alocacao limpa selecao e recarrega demandas" time="0.191346" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T09 incompatibilidade e pedido decidido sao rejeitados antes do PATCH" time="0.000805" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T09 aprovar duas vezes durante envio produz uma unica chamada" time="0.228667" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T09 atualiza lista, indicador e paciente vinculado no shell" time="0.408746" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T07 selecao controlada preserva ordem e exclui alocados e incompativeis" time="0.215764" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T07 distingue fila vazia de ausencia de compatibilidade" time="0.093059" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T07 filtros correspondem ao contrato do backend" time="0.018090" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T07 trocar solicitacao descarta selecao anterior" time="0.091865" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T10 falha administrativa nao apresenta zeros validos nem lista vazia" time="0.138551" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T10 PENDENTE_FILA continua visivel e sem operacoes indefinidas" time="0.007793" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T10 cancelar recusa ou aprovacao nao grava" time="0.740176" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T10 erro de aprovacao HTTP 401 nao mostra sucesso" time="0.220195" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T10 erro de aprovacao HTTP 403 nao mostra sucesso" time="0.219605" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T10 erro de aprovacao HTTP 503 nao mostra sucesso" time="0.218486" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 falha de comunicacao nao mostra segredo ou sucesso" time="0.582538" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T08 resposta 200 sem confirmacao da decisao nao e sucesso" time="0.600955" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="T10 navegacao para fila pacientes e solicitacoes mantem shell unico" time="0.334484" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf010.test.mjs"/>
+	<testcase name="consulta somente após confirmação e exibe histórico e comparativo reais da resposta" time="0.125570" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf013.test.mjs"/>
+	<testcase name="resultado não encontrado mostra mensagem genérica e não detalhes internos" time="0.013805" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf013.test.mjs"/>
+	<testcase name="sessão expirada e falha de rede exibem mensagens seguras" time="0.021361" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf013.test.mjs"/>
+	<testcase name="mostra estado vazio para consulta válida sem metas ativas" time="0.012551" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf013.test.mjs"/>
+	<testcase name="ignora uma resposta obsoleta após alterar filtros e consultar novamente" time="0.038947" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf013.test.mjs"/>
+	<testcase name="login institucional aceita identificador e envia o token CSRF; falha mostra texto genérico" time="0.566462" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf016.test.mjs"/>
+	<testcase name="solicitação de recuperação é neutra e a senha só é enviada após validações locais" time="1.570796" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf016.test.mjs"/>
+	<testcase name="API de login apresenta o mesmo erro genérico para falha de autenticação" time="0.546090" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf016.test.mjs"/>
+	<testcase name="bloqueia a seleção cruzada sem usar a aba como autoridade e encerra a sessão" time="0.527771" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\rf016.test.mjs"/>
+	<testcase name="preserva a ordem prioritária da fila retornada pela API" time="0.100395" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="busca por cpf, seleciona procedimento e envia IDs numéricos" time="0.656359" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="busca por prontuario, seleciona procedimento e envia IDs numéricos" time="0.605588" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="mostra ausência e bloqueia envio sem paciente" time="0.364697" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="após cadastro permanece na página e confirma por toast" time="1.844814" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="catálogo vazio informa o problema e impede envio" time="0.090827" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="catálogo erro informa o problema e impede envio" time="0.092766" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="cadastro independente continua acessível sem callback de triagem" time="0.012467" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="cadastro independente confirma sem navegar" time="1.749780" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="cadastro independente mostra erro" time="1.776702" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="cadastro integrado confirma sem navegar" time="1.805284" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="cadastro integrado mostra erro" time="1.774343" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="ignora resposta de busca anterior após alterar o identificador" time="0.579983" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="controles do modal possuem rótulos e são acessíveis pelo teclado" time="0.106956" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="lista todos os resultados, permite seleção por teclado e invalida ID ao editar" time="0.533118" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="toast mostra nova confirmação e permite fechamento pelo teclado" time="0.232783" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<testcase name="toast fecha automaticamente" time="5.036329" classname="test" file="C:\Users\Levy\Documents\2026.2\PI\odontologia-api\frontend\tests\triagem.test.mjs"/>
+	<!-- tests 88 -->
+	<!-- suites 0 -->
+	<!-- pass 88 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 49894.3307 -->
+</testsuites>
