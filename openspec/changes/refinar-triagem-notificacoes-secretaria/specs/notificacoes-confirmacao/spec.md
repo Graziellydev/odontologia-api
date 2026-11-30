@@ -25,7 +25,7 @@ Após cadastro bem-sucedido, o sistema MUST apresentar o sucesso no toast e perm
 - **THEN** vê seu sucesso no toast e pode navegar para Fila de espera quando desejar
 
 ### Requirement: Abrangência da secretaria
-O toast MUST padronizar confirmações dos fluxos de CadastroPaciente, FilaEspera, AgendamentosSecretaria, ValidacaoSolicitacoes e sua análise, PainelRegistroFalta por AgendaSecretaria, e TurnosDisponiveisSecretaria.
+O toast MUST padronizar confirmações dos fluxos de CadastroPaciente, FilaEspera, AgendaConsultas, ValidacaoSolicitacoes e sua análise, PainelRegistroFalta por AgendaSecretaria, e TurnosDisponiveisSecretaria.
 
 #### Scenario: Falta ou decisão registrada
 - **WHEN** o servidor confirma falta, reagendamento, aprovação ou recusa nesses fluxos
@@ -40,4 +40,4 @@ O inventário MUST identificar confirmações em outras telas sem presumir que m
 
 #### Scenario: Auditoria do estado atual
 - **WHEN** se revisa o inventário
-- **THEN** constam CadastroPaciente, FilaEspera, AgendaSecretaria/PainelRegistroFalta, TurnosDisponiveisSecretaria, AnalisarSolicitacao, AgendamentosSecretaria, ComunicacaoWhatsapp, AplicacaoAluno, ProntuarioDigital, EncerrarAtendimento e Login; ValidacaoSolicitacoes é identificada como listagem sem confirmação própria, e PainelAluno e Coordenador como sem confirmação transacional identificada
+- **THEN** constam CadastroPaciente, FilaEspera, AgendaSecretaria/PainelRegistroFalta, TurnosDisponiveisSecretaria, AnalisarSolicitacao, AgendaConsultas, ComunicacaoWhatsapp, AplicacaoAluno, ProntuarioDigital, EncerrarAtendimento e Login; ValidacaoSolicitacoes é identificada como listagem sem confirmação própria, e PainelAluno e Coordenador como sem confirmação transacional identificada

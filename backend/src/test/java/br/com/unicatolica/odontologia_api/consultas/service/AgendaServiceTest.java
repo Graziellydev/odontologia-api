@@ -1,7 +1,7 @@
 package br.com.unicatolica.odontologia_api.consultas.service;
 
-import br.com.unicatolica.odontologia_api.consultas.dto.AgendamentoRequestDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.AgendamentoResponseDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.ConsultaRequestDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.ConsultaResponseDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.RemarcacaoRequestDTO;
 import br.com.unicatolica.odontologia_api.consultas.entity.Consulta;
 import br.com.unicatolica.odontologia_api.consultas.entity.NotificacaoWhatsapp;
@@ -41,7 +41,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class AgendamentoServiceTest {
+class AgendaServiceTest {
 
     @Mock private AgendaConsultaRepository agenda;
     @Mock private ConsultaRepository consultas;
@@ -50,10 +50,10 @@ class AgendamentoServiceTest {
     @Mock private FilaEsperaRepository filas;
     @Mock private PacienteRepository pacientes;
     @Mock private UsuarioRepository usuarios;
-    @Mock private NotificacaoAgendamentoService notificacaoService;
+    @Mock private NotificacaoAgendaService notificacaoService;
     @Mock private EntityManager entityManager;
     @Mock private Query query;
-    @InjectMocks private AgendamentoService service;
+    @InjectMocks private AgendaService service;
 
     @Test
     void criaConsultaEConsomeEntradaDaFilaComNotificacaoSimulada() {
@@ -64,7 +64,7 @@ class AgendamentoServiceTest {
         Vaga vaga = vaga(50L, LocalDate.now().plusDays(5), "MANHA");
         NotificacaoWhatsapp notificacao = new NotificacaoWhatsapp();
         notificacao.setId(70L);
-        AgendamentoResponseDTO esperado = resposta(60L, "AGENDADO", 70L);
+        ConsultaResponseDTO esperado = resposta(60L, "AGENDADO", 70L);
 
         when(filas.buscarPorIdParaAtualizacao(10L)).thenReturn(Optional.of(fila));
         when(pacientes.buscarPorIdParaAtualizacao(20L)).thenReturn(Optional.of(paciente));
@@ -83,10 +83,10 @@ class AgendamentoServiceTest {
         });
         when(notificacaoService.registrar(any(), any(), any(), anyString(), anyString(), any()))
                 .thenReturn(notificacao);
-        when(agenda.buscarAgendamento(60L, 70L)).thenReturn(esperado);
+        when(agenda.buscarConsulta(60L, 70L)).thenReturn(esperado);
 
-        AgendamentoResponseDTO resultado = service.agendar(new AgendamentoRequestDTO(
-                10L, 40L, 45L, 1L, vaga.getData(), AgendamentoRequestDTO.Turno.MANHA), 5L);
+        ConsultaResponseDTO resultado = service.agendar(new ConsultaRequestDTO(
+                10L, 40L, 45L, 1L, vaga.getData(), ConsultaRequestDTO.Turno.MANHA), 5L);
 
         assertEquals(60L, resultado.id());
         assertEquals(70L, resultado.notificacaoId());
@@ -114,8 +114,8 @@ class AgendamentoServiceTest {
                 .thenReturn(Optional.of(vagaBloqueada));
 
         ResponseStatusException erro = assertThrows(ResponseStatusException.class,
-                () -> service.agendar(new AgendamentoRequestDTO(
-                        10L, 40L, 45L, 1L, data, AgendamentoRequestDTO.Turno.TARDE), 5L));
+                () -> service.agendar(new ConsultaRequestDTO(
+                        10L, 40L, 45L, 1L, data, ConsultaRequestDTO.Turno.TARDE), 5L));
 
         assertEquals(HttpStatus.CONFLICT, erro.getStatusCode());
         verify(consultas, never()).saveAndFlush(any());
@@ -136,8 +136,8 @@ class AgendamentoServiceTest {
         when(gestaoVagas.cadeiraAtivaExiste(1L)).thenReturn(false);
 
         ResponseStatusException erro = assertThrows(ResponseStatusException.class,
-                () -> service.agendar(new AgendamentoRequestDTO(
-                        10L, 40L, 45L, 1L, data, AgendamentoRequestDTO.Turno.MANHA), 5L));
+                () -> service.agendar(new ConsultaRequestDTO(
+                        10L, 40L, 45L, 1L, data, ConsultaRequestDTO.Turno.MANHA), 5L));
 
         assertEquals(HttpStatus.CONFLICT, erro.getStatusCode());
         verify(vagas, never()).criarSeAusente(any(), any(), any());
@@ -164,7 +164,7 @@ class AgendamentoServiceTest {
         when(gestaoVagas.possuiConsultaAtiva(52L)).thenReturn(true);
 
         ResponseStatusException erro = assertThrows(ResponseStatusException.class,
-                () -> service.remarcar(60L, new RemarcacaoRequestDTO(1L, novaData, AgendamentoRequestDTO.Turno.TARDE), 5L));
+                () -> service.remarcar(60L, new RemarcacaoRequestDTO(1L, novaData, ConsultaRequestDTO.Turno.TARDE), 5L));
 
         assertEquals(HttpStatus.CONFLICT, erro.getStatusCode());
         assertEquals(StatusConsulta.AGENDADO, origem.getStatusConsulta());
@@ -200,10 +200,10 @@ class AgendamentoServiceTest {
         });
         when(notificacaoService.registrar(any(), any(), any(), anyString(), anyString(), any()))
                 .thenReturn(notificacao);
-        when(agenda.buscarAgendamento(61L, 71L)).thenReturn(resposta(61L, "AGENDADO", 71L));
+        when(agenda.buscarConsulta(61L, 71L)).thenReturn(resposta(61L, "AGENDADO", 71L));
 
-        AgendamentoResponseDTO resultado = service.remarcar(60L,
-                new RemarcacaoRequestDTO(1L, novaData, AgendamentoRequestDTO.Turno.TARDE), 5L);
+        ConsultaResponseDTO resultado = service.remarcar(60L,
+                new RemarcacaoRequestDTO(1L, novaData, ConsultaRequestDTO.Turno.TARDE), 5L);
 
         assertEquals(61L, resultado.id());
         assertEquals(StatusConsulta.CANCELADO_SECRETARIA, origem.getStatusConsulta());
@@ -232,9 +232,9 @@ class AgendamentoServiceTest {
         when(agenda.existeOutraEntradaAguardando(10L)).thenReturn(false);
         when(notificacaoService.registrar(consulta, paciente, vaga.getData(), "MANHA", "AVISO_CANCELAMENTO", 5L))
                 .thenReturn(notificacao);
-        when(agenda.buscarAgendamento(60L, 70L)).thenReturn(resposta(60L, "CANCELADO_SECRETARIA", 70L));
+        when(agenda.buscarConsulta(60L, 70L)).thenReturn(resposta(60L, "CANCELADO_SECRETARIA", 70L));
 
-        AgendamentoResponseDTO resultado = service.cancelar(60L, 5L);
+        ConsultaResponseDTO resultado = service.cancelar(60L, 5L);
 
         assertEquals(StatusConsulta.CANCELADO_SECRETARIA, consulta.getStatusConsulta());
         assertEquals("AGUARDANDO", fila.getStatusFila());
@@ -290,8 +290,8 @@ class AgendamentoServiceTest {
         return consulta;
     }
 
-    private static AgendamentoResponseDTO resposta(Long id, String status, Long notificacaoId) {
-        return new AgendamentoResponseDTO(id, 20L, "Paciente Teste", 40L, "Aluno Teste", 45L,
+    private static ConsultaResponseDTO resposta(Long id, String status, Long notificacaoId) {
+        return new ConsultaResponseDTO(id, 20L, "Paciente Teste", 40L, "Aluno Teste", 45L,
                 10L, 30L, "Procedimento", "Especialidade", null, null, 50L, "Cadeira 1",
                 LocalDate.now().plusDays(3), "MANHA", status, null, null, notificacaoId, true);
     }

@@ -4,7 +4,7 @@ import PainelRegistroFalta from './PainelRegistroFalta.jsx'
 import PainelReagendamento from './PainelReagendamento.jsx'
 import TabelaHistoricoAusencias from './TabelaHistoricoAusencias.jsx'
 import TurnosDisponiveisSecretaria from './TurnosDisponiveisSecretaria.jsx'
-import AgendamentosSecretaria from './AgendamentosSecretaria.jsx'
+import AgendaConsultas from './AgendaConsultas.jsx'
 import './AgendaSecretaria.css'
 import Toast from '../Toast.jsx'
 
@@ -106,7 +106,7 @@ function AgendaSecretaria() {
         key={atualizacaoAgenda}
         aoAgendar={(slot) => setSlotInicial(slot)}
       />
-      <AgendamentosSecretaria
+      <AgendaConsultas
         slotInicial={slotInicial}
         aoLimparSlot={() => setSlotInicial(null)}
         aoAlterar={() => setAtualizacaoAgenda((valor) => valor + 1)}

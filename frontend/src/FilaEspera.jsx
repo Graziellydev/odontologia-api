@@ -4,7 +4,6 @@ import CadastroPaciente from "./Pacientes/CadastroPaciente.jsx";
 import ValidacaoSolicitacoes from "./ValidacaoSolicitacoes.jsx";
 import AnalisarSolicitacao from "./AnalisarSolicitacao.jsx";
 import AgendaSecretaria from "./Secretaria/AgendaSecretaria.jsx";
-import AgendamentosSecretaria from "./Secretaria/AgendamentosSecretaria.jsx";
 import ComunicacaoWhatsapp from "./Secretaria/ComunicacaoWhatsapp.jsx";
 import Toast from "./Toast.jsx";
 
@@ -13,7 +12,6 @@ import {
   Users,
   ListOrdered,
   CalendarDays,
-  CalendarCheck2,
   ClipboardList,
   MessageCircle,
   Bell,
@@ -328,7 +326,6 @@ function FilaEspera({ usuario, onLogout }) {
     { nome: "Visão geral", icone: LayoutDashboard },
     { nome: "Pacientes", icone: Users },
     { nome: "Fila de espera", icone: ListOrdered },
-    { nome: "Agendamentos", icone: CalendarCheck2 },
     { nome: "Agenda", icone: CalendarDays },
     { nome: "Solicitações", icone: ClipboardList }
   ];
@@ -356,7 +353,6 @@ function FilaEspera({ usuario, onLogout }) {
                     ((item.icone === ListOrdered && telaAtiva === "fila") ||
                       (item.icone === Users && telaAtiva === "pacientes") ||
                       (item.icone === ClipboardList && telaAtiva === "solicitacoes") ||
-                      (item.icone === CalendarCheck2 && telaAtiva === "agendamentos") ||
                       (item.icone === CalendarDays && telaAtiva === "agenda")) ? "ativo" : ""
                   }`}
                   onClick={() => {
@@ -366,9 +362,6 @@ function FilaEspera({ usuario, onLogout }) {
                       setTelaAtiva("pacientes");
                     } else if (item.nome === "Fila de espera") {
                       setTelaAtiva("fila");
-
-                    } else if (item.nome === "Agendamentos") {
-                      setTelaAtiva("agendamentos");
 
                     } else if (item.nome === "Solicitações") {
                       setSolicitacaoSelecionada(null);
@@ -431,7 +424,7 @@ function FilaEspera({ usuario, onLogout }) {
             </button>
 
             <span>
-              Clínica acadêmica / Secretaria / {telaAtiva === "pacientes" ? "Pacientes" : telaAtiva === "solicitacoes" ? "Solicitações" : telaAtiva === "agendamentos" ? "Agendamentos" : telaAtiva === "agenda" ? "Gestão de faltas" : telaAtiva === "comunicacao" ? "Comunicação" : "Fila de espera"}
+              Clínica acadêmica / Secretaria / {telaAtiva === "pacientes" ? "Pacientes" : telaAtiva === "solicitacoes" ? "Solicitações" : telaAtiva === "agenda" ? "Agenda" : telaAtiva === "comunicacao" ? "Comunicação" : "Fila de espera"}
               {telaAtiva === "solicitacoes" && solicitacaoSelecionada && ` / Analisar REQ-${solicitacaoSelecionada.id}`}
             </span>
           </div>
@@ -498,9 +491,6 @@ function FilaEspera({ usuario, onLogout }) {
               />
             )}
           </>
-
-        ) : telaAtiva === "agendamentos" ? (
-          <AgendamentosSecretaria />
 
         ) : telaAtiva === "agenda" ? (
           <AgendaSecretaria />
@@ -733,7 +723,7 @@ function FilaEspera({ usuario, onLogout }) {
             <div className="texto-vaga">
               <h2>Agenda e vagas disponíveis</h2>
               <p>
-                A consulta à fila está conectada à API. Vagas e agendamentos ainda
+                A consulta à fila está conectada à API. Vagas e agenda ainda
                 dependem da integração com o módulo de agenda da equipe.
               </p>
             </div>

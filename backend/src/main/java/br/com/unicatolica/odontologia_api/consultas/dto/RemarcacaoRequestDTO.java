@@ -7,5 +7,5 @@ import java.time.LocalDate;
 public record RemarcacaoRequestDTO(
         @NotNull @Positive Long cadeiraId,
         @NotNull LocalDate data,
-        @NotNull AgendamentoRequestDTO.Turno turno) {
+        @NotNull ConsultaRequestDTO.Turno turno) {
 }

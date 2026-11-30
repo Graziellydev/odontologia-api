@@ -105,7 +105,6 @@ public class ProntuarioQueryRepository {
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
-    @SuppressWarnings("unchecked")
     public ProntuarioHistoricoResponse.AnamneseResumo buscarAnamneseMaisRecente(long pacienteId) {
         List<ProntuarioHistoricoResponse.AnamneseResumo> rows = jdbc.query("""
                 SELECT queixa_principal, historia_queixa, respostas_questionario::text AS respostas,

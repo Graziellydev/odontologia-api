@@ -18,7 +18,7 @@ O change `modal-triagem-busca-paciente-procedimento` está em andamento (8/10 ta
 | --- | --- | --- |
 | `Pacientes/CadastroPaciente` | sucesso e erro no mesmo bloco acima do formulário; botão de seguir à triagem | sucesso em toast, erro contextual; remover atalho |
 | `FilaEspera` | sucesso de triagem/alocação em notificação fixa bottom 22/right 22/z-index 110; também usa aviso para erros e telas indisponíveis | confirmação no componente comum; não transformar erros em sucesso |
-| `Secretaria/AgendamentosSecretaria` | comprovante modal para criação/remarcação; cancelamento atualiza lista; erros inline | toast de confirmação após êxito, manter comprovante detalhado e suas ações |
+| `Secretaria/AgendaConsultas` | comprovante modal para criação/remarcação; cancelamento atualiza lista; erros inline | toast de confirmação após êxito, manter comprovante detalhado e suas ações |
 | `ValidacaoSolicitacoes` | listagem e erros, sem sucesso próprio; decisão é em `AnalisarSolicitacao` | integrar confirmação da decisão no fluxo; não fabricar sucesso na listagem |
 | `AnalisarSolicitacao` | aprovação/recusa em parágrafo inline | toast na análise ligada à validação; manter erro e estado da decisão |
 | `AgendaSecretaria` / `PainelRegistroFalta` / `PainelReagendamento` | agenda exibe sucesso inline ao registrar falta/reagendar; painéis delegam ação | toast no proprietário da confirmação, sem duplicar |
