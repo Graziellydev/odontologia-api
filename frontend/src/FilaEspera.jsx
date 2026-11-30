@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./FilaEspera.css";
+import "./components/ProfileNavigation.css";
+import { ProfileSidebar } from "./components/ProfileNavigation.jsx";
+import Topbar from "./components/Topbar.jsx";
+import { secretariaMenu } from "./config/navigation/secretariaMenu.js";
 import CadastroPaciente from "./Pacientes/CadastroPaciente.jsx";
 import ValidacaoSolicitacoes from "./ValidacaoSolicitacoes.jsx";
 import AnalisarSolicitacao from "./AnalisarSolicitacao.jsx";
@@ -9,17 +13,9 @@ import VisaoGeralSecretaria from "./Secretaria/VisaoGeralSecretaria.jsx";
 import Toast from "./Toast.jsx";
 
 import {
-  LayoutDashboard,
-  Users,
-  ListOrdered,
-  CalendarDays,
-  ClipboardList,
-  MessageCircle,
-  Bell,
   Search,
   UserPlus,
-  LogOut,
-  Menu,
+  ListOrdered,
   X
 } from "lucide-react";
 
@@ -323,143 +319,32 @@ function FilaEspera({ usuario, onLogout }) {
     }
   }
 
-  const itensMenu = [
-    { nome: "Visão geral", icone: LayoutDashboard },
-    { nome: "Pacientes", icone: Users },
-    { nome: "Fila de espera", icone: ListOrdered },
-    { nome: "Agenda", icone: CalendarDays },
-    { nome: "Solicitações", icone: ClipboardList }
-  ];
-
   return (
-    <div className="aplicacao">
-      <aside className={`sidebar ${menuAberto ? "aberto" : ""}`}>
-        <div className="logo">
-          <strong>UniCatólica</strong>
-          <span>Clínica odontológica</span>
-        </div>
-
-        <div className="grupo-menu">
-          <p className="titulo-menu">CLÍNICA</p>
-
-          <nav>
-            {itensMenu.map((item) => {
-              const Icone = item.icone;
-
-              return (
-                <button
-                  key={item.nome}
-                  type="button"
-                  className={`item-menu ${
-                    ((item.icone === LayoutDashboard && telaAtiva === "visao-geral") ||
-                      (item.icone === ListOrdered && telaAtiva === "fila") ||
-                      (item.icone === Users && telaAtiva === "pacientes") ||
-                      (item.icone === ClipboardList && telaAtiva === "solicitacoes") ||
-                      (item.icone === CalendarDays && telaAtiva === "agenda")) ? "ativo" : ""
-                  }`}
-                  onClick={() => {
-                    setMenuAberto(false);
-
-                    if (item.nome === "Visão geral") {
-                      setTelaAtiva("visao-geral");
-                    } else if (item.nome === "Pacientes") {
-                      setTelaAtiva("pacientes");
-                    } else if (item.nome === "Fila de espera") {
-                      setTelaAtiva("fila");
-
-                    } else if (item.nome === "Solicitações") {
-                      setSolicitacaoSelecionada(null);
-                      setTelaAtiva("solicitacoes");
-                    } else if (item.nome === "Agenda") {
-                      setTelaAtiva("agenda");
-                    } else {
-                      mostrarAviso(`A tela "${item.nome}" ainda será desenvolvida.`);
-                    }
-                  }}
-                >
-                  <Icone size={17} />
-                  {item.nome}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="grupo-menu">
-          <p className="titulo-menu">ACOMPANHAMENTO</p>
-
-          <button
-            className={`item-menu ${telaAtiva === "comunicacao" ? "ativo" : ""}`}
-            type="button"
-            onClick={() => { setMenuAberto(false); setTelaAtiva("comunicacao"); }}
-          >
-            <MessageCircle size={17} />
-            Comunicação
-          </button>
-        </div>
-
-        <div className="caixa-informacao">
-          <strong>Clínica-escola</strong>
-          <p>Do acolhimento ao próximo atendimento.</p>
-        </div>
-
-        <div className="rodape-menu">
-          <p>Semestre letivo 2026.2</p>
-          <p>Ajuda e orientações</p>
-
-        </div>
-      </aside>
-
-      {menuAberto && (
-        <div
-          className="fundo-menu"
-          onClick={() => setMenuAberto(false)}
-        />
-      )}
+    <div className="aplicacao profile-layout">
+      <ProfileSidebar
+        label="da secretaria"
+        sections={secretariaMenu}
+        activeKey={telaAtiva}
+        isOpen={menuAberto}
+        onClose={() => setMenuAberto(false)}
+        onSelect={(key) => {
+          if (key === "solicitacoes") setSolicitacaoSelecionada(null);
+          setTelaAtiva(key);
+        }}
+        info={{ title: "Cl\u00ednica-escola", description: "Do acolhimento ao pr\u00f3ximo atendimento." }}
+        footer="Semestre letivo 2026.2 \u00b7 Ajuda e orienta\u00e7\u00f5es"
+      />
 
       <div className="area-principal">
-        <header className="topbar">
-          <div className="topbar-esquerda">
-            <button
-              className="botao-menu-mobile"
-              onClick={() => setMenuAberto(!menuAberto)}
-            >
-              <Menu size={21} />
-            </button>
-
-            <span>
-              Clínica acadêmica / Secretaria / {telaAtiva === "visao-geral" ? "Visão geral" : telaAtiva === "pacientes" ? "Pacientes" : telaAtiva === "solicitacoes" ? "Solicitações" : telaAtiva === "agendamentos" ? "Agendamentos" : telaAtiva === "agenda" ? "Gestão de faltas" : telaAtiva === "comunicacao" ? "Comunicação" : "Fila de espera"}
-              {telaAtiva === "solicitacoes" && solicitacaoSelecionada && ` / Analisar REQ-${solicitacaoSelecionada.id}`}
-            </span>
-          </div>
-
-          <div className="usuario">
-            <Bell size={17} />
-
-            <span className="data-atual">
-              {new Date().toLocaleDateString("pt-BR", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric"
-              })}
-            </span>
-
-            <span className="avatar">{usuario?.nome?.charAt(0)?.toUpperCase() || "S"}</span>
-
-            <strong>{usuario?.nome || "Secretaria"}</strong>
-
-            <button
-              type="button"
-              className="logout"
-              onClick={() =>
-                onLogout ? onLogout() : mostrarAviso("Não foi possível sair. Faça o login novamente.")
-              }
-            >
-              <LogOut size={15} />
-              Sair
-            </button>
-          </div>
-        </header>
+        <Topbar
+          profile="secretaria"
+          navigation={secretariaMenu}
+          activeKey={telaAtiva}
+          detail={telaAtiva === "solicitacoes" && solicitacaoSelecionada ? `Analisar REQ-${solicitacaoSelecionada.id}` : undefined}
+          userName={usuario?.nome}
+          onLogout={onLogout || (() => mostrarAviso("N\u00e3o foi poss\u00edvel sair. Fa\u00e7a o login novamente."))}
+          onMenuToggle={() => setMenuAberto(true)}
+        />
 
         {telaAtiva === "visao-geral" ? (
           <VisaoGeralSecretaria
@@ -514,7 +399,7 @@ function FilaEspera({ usuario, onLogout }) {
         <main className="conteudo">
           <div className="cabecalho-pagina">
             <div>
-              <span className="subtitulo">FILA DE ESPERA</span>
+              <span className="subtitulo">FILA DE PACIENTES</span>
               <h1>Fila de espera</h1>
 
               <p>

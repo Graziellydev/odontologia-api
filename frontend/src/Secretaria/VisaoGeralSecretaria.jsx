@@ -213,7 +213,12 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
 
         <aside className="vg-coluna-lateral" aria-label="Pendências e prioridade">
           <section className="vg-card vg-atencao" aria-labelledby="vg-atencao-titulo">
-            <header className="vg-card-cabecalho"><div><h2 id="vg-atencao-titulo">Atenção necessária</h2><p>Pendências que podem exigir ação</p></div></header>
+            <header className="vg-card-cabecalho">
+              <div>
+                <h2 id="vg-atencao-titulo">Atenção necessária</h2>
+                <p>Pendências que podem exigir ação</p>
+              </div>
+            </header>
             {erros.solicitacoes && <p className="vg-erro" role="alert">Solicitações: {erros.solicitacoes}</p>}
             {!erros.solicitacoes && dados.solicitacoes && solicitacoesPendentes > 0 && <button type="button" className="vg-pendencia" onClick={() => irPara('solicitacoes')}><strong>{solicitacoesPendentes}</strong><span><b>Solicitações pendentes</b><small>Aguardam análise da Secretaria</small></span><span aria-hidden="true">→</span></button>}
             {!erros.consultas && consultasParaConfirmar.length > consultasConfirmadas && <button type="button" className="vg-pendencia" onClick={() => irPara('agendamentos')}><strong>{consultasParaConfirmar.length - consultasConfirmadas}</strong><span><b>Confirmações pendentes</b><small>Consultas de hoje sem confirmação</small></span><span aria-hidden="true">→</span></button>}

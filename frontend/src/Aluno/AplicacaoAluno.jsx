@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, ClipboardList, CheckCircle2, Info, Send, RefreshCcw, LayoutDashboard, ClipboardCheck, UsersRound } from 'lucide-react';
+import { CheckCircle2, Info, Send, RefreshCcw } from 'lucide-react';
 import { api } from '../api.js';
 import '../style.css';
 import '../components/ProfileNavigation.css';
-import { ProfileSidebar, ProfileTopbar } from '../components/ProfileNavigation.jsx';
+import { ProfileSidebar } from '../components/ProfileNavigation.jsx';
+import Topbar from '../components/Topbar.jsx';
+import { alunoMenu } from '../config/navigation/alunoMenu.js';
 import PainelAluno from '../PainelAluno/PainelAluno.jsx';
 import PacientesDoTurno from '../PainelAluno/PacientesDoTurno.jsx';
 import ProntuarioDigital from '../PainelAluno/ProntuarioDigital.jsx';
@@ -135,17 +137,6 @@ function AplicacaoAluno({ usuario, aoSair }) {
     return encontrado?.nome || `Procedimento ${id}`;
   };
 
-  const paginas = {
-    metas: 'Painel de metas',
-    'pacientes-turno': 'Pacientes do turno',
-    solicitar: 'Solicitar paciente',
-    historico: 'Minhas requisições',
-    encerrar: 'Encerrar atendimento',
-  };
-  const breadcrumb = consultaProntuario
-    ? 'Clínica acadêmica / Aluno / Pacientes do turno / Prontuário digital'
-    : `Clínica acadêmica / Aluno / ${paginas[aba]}`;
-
   return <div className="shell profile-layout">
     <ProfileSidebar
       label="do aluno"
@@ -156,17 +147,11 @@ function AplicacaoAluno({ usuario, aoSair }) {
         setAba(key);
         if (key === 'historico') atualizarSolicitacoes();
       }}
-      sections={[{ label: 'ÁREA DO ALUNO', items: [
-        { key: 'metas', label: 'Painel de metas', icon: LayoutDashboard },
-        { key: 'pacientes-turno', label: 'Pacientes do turno', icon: UsersRound },
-        { key: 'solicitar', label: 'Solicitar paciente', icon: BookOpen },
-        { key: 'historico', label: 'Minhas requisições', icon: ClipboardList },
-        { key: 'encerrar', label: 'Encerrar atendimento', icon: ClipboardCheck },
-      ] }]}
+      sections={alunoMenu}
       info={{ title: 'Solicitação de paciente', description: 'Informe a necessidade clínica. A secretaria avaliará o pedido e cuidará da vinculação.' }}
     />
     <main className="profile-main">
-      <ProfileTopbar breadcrumb={breadcrumb} userName={usuario?.nome} onLogout={aoSair} onMenuToggle={() => setMenuAberto(true)} />
+      <Topbar profile="aluno" navigation={alunoMenu} activeKey={aba} detail={consultaProntuario ? 'Prontuário digital' : undefined} userName={usuario?.nome} onLogout={aoSair} onMenuToggle={() => setMenuAberto(true)} />
       <div className="content">
         {consultaProntuario ? <ProntuarioDigital
           consulta={consultaProntuario}

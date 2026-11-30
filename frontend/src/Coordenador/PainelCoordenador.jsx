@@ -1,11 +1,13 @@
-import { LayoutDashboard, GraduationCap, Star, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   buscarMetricasCoordenador,
   buscarSemestresCoordenador,
 } from '../services/metricasCoordenadorService.js';
 import DesempenhoHistoricoAcademico from './DesempenhoHistoricoAcademico.jsx';
-import { ProfileSidebar, ProfileTopbar } from '../components/ProfileNavigation.jsx';
+import { ProfileSidebar } from '../components/ProfileNavigation.jsx';
+import Topbar from '../components/Topbar.jsx';
+import { coordenadorMenu } from '../config/navigation/coordenadorMenu.js';
 import './PainelCoordenador.css';
 import '../components/ProfileNavigation.css';
 import RelatorioSatisfacao from './RelatorioSatisfacao.jsx';
@@ -284,12 +286,6 @@ function PainelCoordenador({ usuario, onLogout }) {
   const periodoDosDados = metricas?.semestre || 'Todos os períodos';
   const periodoSolicitado = filtroAtual || 'Todos os períodos';
 
-  const paginas = {
-    metricas: 'Painel de métricas',
-    desempenho: 'Desempenho acadêmico',
-    satisfacao: 'Avaliações de satisfação',
-  };
-
   return (
     <div className="coordenador-app profile-layout">
       <ProfileSidebar
@@ -298,16 +294,14 @@ function PainelCoordenador({ usuario, onLogout }) {
         isOpen={menuAberto}
         onClose={() => setMenuAberto(false)}
         onSelect={setPaginaAtual}
-        sections={[{ label: 'COORDENAÇÃO', items: [
-          { key: 'metricas', label: paginas.metricas, icon: LayoutDashboard },
-          { key: 'desempenho', label: paginas.desempenho, icon: GraduationCap },
-          { key: 'satisfacao', label: paginas.satisfacao, icon: Star },
-        ] }]}
+        sections={coordenadorMenu}
       />
 
       <main className="coordenador-main">
-        <ProfileTopbar
-          breadcrumb={`Clínica acadêmica / Coordenação / ${paginas[paginaAtual]}`}
+        <Topbar
+          profile="coordenador"
+          navigation={coordenadorMenu}
+          activeKey={paginaAtual}
           userName={usuario?.nome}
           onLogout={encerrarSessao}
           logoutPending={saindo}

@@ -32,7 +32,11 @@
   box-shadow: none;
 }
 
-.cw-eyebrow { color: var(--cw-muted); font-size: 12px; letter-spacing: .04em; }
+.cw-eyebrow {
+  color: #d9531e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;}
 .cw-header h1 { margin: 5px 0 4px; color: var(--cw-ink); font-size: 28px; line-height: 1.2; }
 .cw-header p { margin: 0; color: var(--cw-muted); font-size: 15px; }
 .cw-header .cw-button { flex: 0 0 auto; }
