@@ -13,7 +13,7 @@ const React = await import('react')
 const { render, screen, within, cleanup } = await import('@testing-library/react')
 const { default: userEvent } = await import('@testing-library/user-event')
 const vite = await createServer({ configFile: false, envDir: false, plugins: [react()], appType: 'custom', server: { middlewareMode: true, watch: null, hmr: false } })
-const { default: Agendamentos } = await vite.ssrLoadModule('/src/Secretaria/AgendamentosSecretaria.jsx')
+const { default: AgendaConsultas } = await vite.ssrLoadModule('/src/Secretaria/AgendaConsultas.jsx')
 const { default: Turnos } = await vite.ssrLoadModule('/src/Secretaria/TurnosDisponiveisSecretaria.jsx')
 const { default: axios } = await vite.ssrLoadModule('axios')
 axios.defaults.adapter = async (config) => {
@@ -85,11 +85,11 @@ after(async () => { await vite.close(); dom.window.close() })
 for (const falha of [false, true]) {
   test(`cancelamento de consulta ${falha ? 'falho' : 'confirmado'}`, async () => {
     falhar = falha
-    render(React.createElement(Agendamentos))
+    render(React.createElement(AgendaConsultas))
     await screen.findByText('Consulta #9')
     await user.click(screen.getByTitle('Cancelar consulta'))
-    if (falha) { assert.ok(await screen.findByRole('alert')); assert.equal(screen.queryByText('Agendamento cancelado com sucesso.'), null) }
-    else assert.ok(await screen.findByText('Agendamento cancelado com sucesso.'))
+    if (falha) { assert.ok(await screen.findByRole('alert')); assert.equal(screen.queryByText('Consulta cancelada com sucesso.'), null) }
+    else assert.ok(await screen.findByText('Consulta cancelada com sucesso.'))
     assert.ok(chamadas.some((c) => c.path === '/api/consultas/9/cancelar' && c.method === 'PATCH'))
   })
 }
@@ -97,7 +97,7 @@ for (const falha of [false, true]) {
 for (const falha of [false, true]) {
   test(`criação de agendamento ${falha ? 'falha' : 'preserva comprovante'}`, async () => {
     falhar = falha
-    render(React.createElement(Agendamentos))
+    render(React.createElement(AgendaConsultas))
     const form = document.getElementById('novo-agendamento-form')
     await user.selectOptions(await within(form).findByLabelText('Paciente da fila'), '2')
     await user.type(within(form).getByLabelText('Data'), dia)
@@ -106,8 +106,8 @@ for (const falha of [false, true]) {
     await within(form).findByRole('option', { name: /Aluno teste/ })
     await user.selectOptions(aluno, '3:4')
     await user.click(within(form).getByRole('button', { name: /Agendar consulta/ }))
-    if (falha) { assert.ok(await within(form).findByRole('alert')); assert.equal(screen.queryByText('Agendamento realizado com sucesso.'), null) }
-    else { assert.ok(await screen.findByText('Agendamento realizado com sucesso.')); assert.ok(screen.getByRole('heading', { name: 'Comprovante da consulta' })) }
+    if (falha) { assert.ok(await within(form).findByRole('alert')); assert.equal(screen.queryByText('Consulta adicionada à agenda com sucesso.'), null) }
+    else { assert.ok(await screen.findByText('Consulta adicionada à agenda com sucesso.')); assert.ok(screen.getByRole('heading', { name: 'Comprovante da consulta' })) }
     assert.ok(chamadas.some((c) => c.path === '/api/consultas' && c.method === 'POST'))
   })
 }
@@ -115,7 +115,7 @@ for (const falha of [false, true]) {
 for (const falha of [false, true]) {
   test(`remarcação ${falha ? 'falha' : 'preserva comprovante'}`, async () => {
     falhar = falha
-    render(React.createElement(Agendamentos))
+    render(React.createElement(AgendaConsultas))
     await screen.findByText('Consulta #9')
     await user.click(screen.getByTitle('Remarcar'))
     const form = screen.getByRole('heading', { name: 'Remarcar consulta' }).closest('form')
@@ -125,8 +125,8 @@ for (const falha of [false, true]) {
     await within(form).findByRole('option', { name: 'Cadeira 05' })
     await user.selectOptions(within(form).getByLabelText('Nova cadeira'), '5')
     await user.click(within(form).getByRole('button', { name: 'Confirmar remarcação' }))
-    if (falha) { assert.ok(await within(form).findByRole('alert')); assert.equal(screen.queryByText('Agendamento remarcado com sucesso.'), null) }
-    else { assert.ok(await screen.findByText('Agendamento remarcado com sucesso.')); assert.ok(screen.getByRole('heading', { name: 'Comprovante da consulta' })) }
+    if (falha) { assert.ok(await within(form).findByRole('alert')); assert.equal(screen.queryByText('Consulta remarcada com sucesso.'), null) }
+    else { assert.ok(await screen.findByText('Consulta remarcada com sucesso.')); assert.ok(screen.getByRole('heading', { name: 'Comprovante da consulta' })) }
     assert.ok(chamadas.some((c) => c.path === '/api/consultas/9/remarcar' && c.method === 'POST'))
   })
 }

@@ -8,20 +8,20 @@ function query(params) {
   return search.toString() ? `?${search}` : ''
 }
 
-export const listarAgendamentos = (filtros = {}) => api(`/consultas${query(filtros)}`)
-export const listarFilaParaAgendamento = () => api('/consultas/fila-disponivel')
+export const listarConsultas = (filtros = {}) => api(`/consultas${query(filtros)}`)
+export const listarFilaParaAgenda = () => api('/consultas/fila-disponivel')
 export const listarAlunosElegiveis = (filtros) => api(`/consultas/alunos-elegiveis${query(filtros)}`)
 export const listarDisponibilidade = (filtros) => api(`/consultas/disponibilidade${query(filtros)}`)
 export const listarNotificacoes = (consultaId) => api(`/consultas/notificacoes${query({ consultaId })}`)
 
-export const criarAgendamento = (dados) => api('/consultas', {
+export const criarConsulta = (dados) => api('/consultas', {
   method: 'POST',
   body: JSON.stringify(dados),
 })
 
-export const cancelarAgendamento = (id) => api(`/consultas/${id}/cancelar`, { method: 'PATCH' })
+export const cancelarConsulta = (id) => api(`/consultas/${id}/cancelar`, { method: 'PATCH' })
 
-export const remarcarAgendamento = (id, dados) => api(`/consultas/${id}/remarcar`, {
+export const remarcarConsulta = (id, dados) => api(`/consultas/${id}/remarcar`, {
   method: 'POST',
   body: JSON.stringify(dados),
 })

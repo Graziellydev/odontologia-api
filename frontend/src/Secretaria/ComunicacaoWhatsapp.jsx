@@ -5,7 +5,7 @@ import {
   listarAutomacoesWhatsapp, listarChamadasRapidas, listarHistoricoAutomacaoWhatsapp,
   listarNotificacoesWhatsApp, listarTemplatesWhatsapp, processarLembretes24h,
   simularRespostaWhatsapp,
-} from '../services/agendamentoService.js'
+} from '../services/agendaService.js'
 import './ComunicacaoWhatsapp.css'
 
 const POR_PAGINA = 6

@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import java.time.LocalDate;
 
-public record AgendamentoRequestDTO(
+public record ConsultaRequestDTO(
         @NotNull @Positive Long filaEsperaId,
         @NotNull @Positive Long alunoId,
         @NotNull @Positive Long turmaId,

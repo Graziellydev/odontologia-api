@@ -20,6 +20,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.springframework.jdbc.core.RowMapper;
 
 @ExtendWith(MockitoExtension.class)
 class VagaGestaoRepositorySqlTest {
@@ -30,15 +31,15 @@ class VagaGestaoRepositorySqlTest {
         var inicio = LocalDate.parse("2026-11-09");
         var fim = LocalDate.parse("2026-11-15");
         var respostaEsperada = new GerarTurnosResponseDTO(28, 0);
-        when(jdbc.queryForObject(anyString(), any(SqlParameterSource.class), any(org.springframework.jdbc.core.RowMapper.class)))
-                .thenReturn(respostaEsperada);
+        when(jdbc.queryForObject(anyString(), any(SqlParameterSource.class), org.mockito.ArgumentMatchers.<RowMapper<GerarTurnosResponseDTO>>any()))
+            .thenReturn(respostaEsperada);
         VagaGestaoRepository repository = new VagaGestaoRepository(jdbc);
 
         GerarTurnosResponseDTO resposta = repository.gerarTurnos(inicio, fim);
 
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<SqlParameterSource> parametros = ArgumentCaptor.forClass(SqlParameterSource.class);
-        verify(jdbc).queryForObject(sql.capture(), parametros.capture(), any(org.springframework.jdbc.core.RowMapper.class));
+        verify(jdbc).queryForObject(sql.capture(), parametros.capture(), org.mockito.ArgumentMatchers.<RowMapper<GerarTurnosResponseDTO>>any());
         String consulta = sql.getValue().toUpperCase();
         assertTrue(consulta.contains("GENERATE_SERIES"));
         assertTrue(consulta.contains("CA.ATIVA = TRUE"));
@@ -50,14 +51,14 @@ class VagaGestaoRepositorySqlTest {
     }
 
     @Test void gradeDerivaEstadoLivreMesmoSemLinhaDeVaga() {
-        when(jdbc.query(anyString(), any(SqlParameterSource.class), any(org.springframework.jdbc.core.RowMapper.class)))
-                .thenReturn(java.util.List.of());
+        when(jdbc.query(anyString(), any(SqlParameterSource.class), org.mockito.ArgumentMatchers.<RowMapper<Object>>any()))
+            .thenReturn(java.util.List.of());
         VagaGestaoRepository repository = new VagaGestaoRepository(jdbc);
 
         repository.listarGradeSemanal(LocalDate.parse("2026-11-09"), LocalDate.parse("2026-11-15"), "Endodontia", "LIVRE");
 
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
-        verify(jdbc).query(sql.capture(), any(SqlParameterSource.class), any(org.springframework.jdbc.core.RowMapper.class));
+        verify(jdbc).query(sql.capture(), any(SqlParameterSource.class), org.mockito.ArgumentMatchers.<RowMapper<Object>>any());
         String consulta = sql.getValue().toUpperCase();
         assertTrue(consulta.contains("CROSS JOIN DIAS"));
         assertTrue(consulta.contains("LEFT JOIN VAGAS"));
@@ -70,14 +71,14 @@ class VagaGestaoRepositorySqlTest {
     }
 
     @Test void gradeSemFiltrosNaoIncluiParametrosNulosSemTipo() {
-        when(jdbc.query(anyString(), any(SqlParameterSource.class), any(org.springframework.jdbc.core.RowMapper.class)))
-                .thenReturn(java.util.List.of());
+        when(jdbc.query(anyString(), any(SqlParameterSource.class), org.mockito.ArgumentMatchers.<RowMapper<Object>>any()))
+            .thenReturn(java.util.List.of());
         VagaGestaoRepository repository = new VagaGestaoRepository(jdbc);
 
         repository.listarGradeSemanal(LocalDate.parse("2026-11-09"), LocalDate.parse("2026-11-15"), null, null);
 
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
-        verify(jdbc).query(sql.capture(), any(SqlParameterSource.class), any(org.springframework.jdbc.core.RowMapper.class));
+        verify(jdbc).query(sql.capture(), any(SqlParameterSource.class), org.mockito.ArgumentMatchers.<RowMapper<Object>>any());
         assertFalse(sql.getValue().contains(":disciplina"));
         assertFalse(sql.getValue().contains(":situacao"));
     }

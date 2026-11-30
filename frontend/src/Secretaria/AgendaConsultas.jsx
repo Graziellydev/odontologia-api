@@ -2,17 +2,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Toast from '../Toast.jsx'
 import { Bell, CalendarPlus, Eye, RefreshCw, Search, X } from 'lucide-react'
 import {
-  cancelarAgendamento,
-  criarAgendamento,
-  listarAgendamentos,
+  cancelarConsulta,
+  criarConsulta,
+  listarConsultas,
   listarAlunosElegiveis,
   listarDisponibilidade,
-  listarFilaParaAgendamento,
+  listarFilaParaAgenda,
   listarNotificacoes,
   simularRespostaWhatsapp,
-  remarcarAgendamento,
-} from '../services/agendamentoService.js'
-import './AgendamentosSecretaria.css'
+  remarcarConsulta,
+} from '../services/agendaService.js'
+import './AgendaConsultas.css'
 import { listarGradeSemanal } from '../services/VagasService.js'
 
 const hoje = () => new Date().toLocaleDateString('en-CA')
@@ -36,15 +36,15 @@ const dataBR = (data) => data ? new Date(`${data}T00:00:00`).toLocaleDateString(
 const turnoBR = (turno) => turno === 'MANHA' ? 'Manhã' : turno === 'TARDE' ? 'Tarde' : turno || '—'
 
 function erroLegivel(erro) {
-  if (erro?.status >= 500 || erro?.response?.status >= 500) return 'Servico de agendamentos indisponivel. Tente novamente.'
+  if (erro?.status >= 500 || erro?.response?.status >= 500) return 'Serviço da agenda indisponível. Tente novamente.'
   if (erro?.status === 401) return 'Sua sessão expirou. Entre novamente para continuar.'
-  if (erro?.status === 403) return 'Somente a Secretaria pode gerenciar agendamentos.'
+  if (erro?.status === 403) return 'Somente a Secretaria pode gerenciar consultas na agenda.'
   if (erro?.status === 409) return erro.message || 'A vaga mudou. Atualize a disponibilidade e tente novamente.'
   return erro?.message || 'Não foi possível concluir a operação. Tente novamente.'
 }
 
-function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
-  const [agendamentos, setAgendamentos] = useState([])
+function AgendaConsultas({ slotInicial, aoLimparSlot, aoAlterar }) {
+  const [consultas, setConsultas] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
@@ -75,8 +75,8 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
     setCarregando(true)
     setErro('')
     try {
-      const dados = await listarAgendamentos(filtros)
-      setAgendamentos(Array.isArray(dados) ? dados : [])
+      const dados = await listarConsultas(filtros)
+      setConsultas(Array.isArray(dados) ? dados : [])
     } catch (falha) {
       setErro(erroLegivel(falha))
     } finally {
@@ -93,7 +93,7 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
   useEffect(() => {
     let ativa = true
     if (!modalNovo) return undefined
-    listarFilaParaAgendamento()
+    listarFilaParaAgenda()
       .then((dados) => { if (ativa) setFila(Array.isArray(dados) ? dados : []) })
       .catch((falha) => { if (ativa) setErroFormulario(erroLegivel(falha)) })
     return () => { ativa = false }
@@ -231,9 +231,9 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
   }, [remarcando, novaVaga.data, novaVaga.turno, novaVaga.cadeiraId])
 
   const alunosFiltro = useMemo(() => {
-    const unicos = new Map(agendamentos.map((item) => [item.alunoId, item.aluno]))
+    const unicos = new Map(consultas.map((item) => [item.alunoId, item.aluno]))
     return [...unicos.entries()].sort((a, b) => (a[1] || '').localeCompare(b[1] || ''))
-  }, [agendamentos])
+  }, [consultas])
 
   function fecharNovo() {
     setModalNovo(true)
@@ -258,12 +258,12 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
     setEnviando(true)
     setErroFormulario('')
     try {
-      const resultado = await criarAgendamento({
+      const resultado = await criarConsulta({
         filaEsperaId: Number(form.filaId), alunoId: Number(alunoId), turmaId: Number(turmaId),
         cadeiraId: Number(form.cadeiraId), data: form.data, turno: form.turno,
       })
       setComprovante(resultado)
-      setSucesso('Agendamento realizado com sucesso.')
+      setSucesso('Consulta adicionada à agenda com sucesso.')
       fecharNovo()
       await atualizar()
       aoAlterar?.()
@@ -285,8 +285,8 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
     setErro('')
     setSucesso('')
     try {
-      await cancelarAgendamento(consulta.id)
-      setSucesso('Agendamento cancelado com sucesso.')
+      await cancelarConsulta(consulta.id)
+      setSucesso('Consulta cancelada com sucesso.')
       await atualizar()
       aoAlterar?.()
     } catch (falha) {
@@ -306,9 +306,9 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
     setEnviando(true)
     setErroFormulario('')
     try {
-      const resultado = await remarcarAgendamento(remarcando.id, novaVaga)
+      const resultado = await remarcarConsulta(remarcando.id, novaVaga)
       setComprovante(resultado)
-      setSucesso('Agendamento remarcado com sucesso.')
+      setSucesso('Consulta remarcada com sucesso.')
       setRemarcando(null)
       setNovaVaga({ data: '', turno: '', cadeiraId: '' })
       await atualizar()
@@ -353,21 +353,21 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
   const selecaoAluno = alunos.find((item) => `${item.alunoId}:${item.turmaId}` === form.alunoTurma)
 
   return (
-    <section className="agendamentos-secretaria" aria-label="Gestão de agendamentos">
-      <header className="agendamentos-cabecalho">
+    <section className="agenda-consultas" aria-label="Consultas da agenda">
+      <header className="agenda-consultas-cabecalho">
         <div>
-          <span className="agendamentos-etiqueta">SECRETARIA · CONSULTAS</span>
-          <h2>Gerenciamento de agendamentos</h2>
+          <span className="agenda-consultas-etiqueta">SECRETARIA · CONSULTAS</span>
+          <h2>Consultas da agenda</h2>
         </div>
         <button className="agendamento-botao-principal" type="button" onClick={() => { setErroFormulario(''); setFila([]); setDisponibilidade([]); setAlternativas([]); setAlunos([]); setModalNovo(true) }}>
-          <CalendarPlus size={17} /> Novo Agendamento
+          <CalendarPlus size={17} /> Nova consulta
         </button>
       </header>
 
       {sucesso && <Toast key={sucesso} mensagem={sucesso} aoFechar={() => setSucesso('')} />}
       {erro && <div className="agendamento-alerta erro" role="alert">{erro}</div>}
 
-      <section className="agendamento-filtros" aria-label="Filtros de agendamentos">
+      <section className="agendamento-filtros" aria-label="Filtros da agenda">
         <label className="agendamento-pesquisa"><Search size={17} /><input value={pesquisa} onChange={(e) => setPesquisa(e.target.value)} placeholder="Pesquisar paciente" /></label>
         <label>Data<input type="date" value={filtroData} onChange={(e) => setFiltroData(e.target.value)} /></label>
         <label>Aluno<select value={filtroAluno} onChange={(e) => setFiltroAluno(e.target.value)}><option value="">Todos</option>{alunosFiltro.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}</select></label>
@@ -375,14 +375,14 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
       </section>
 
       <section className="agendamento-tabela-card">
-        <div className="agendamento-tabela-topo"><h2>Consultas</h2><span>{agendamentos.length} registros</span></div>
+        <div className="agendamento-tabela-topo"><h2>Consultas</h2><span>{consultas.length} registros</span></div>
         <div className="agendamento-tabela-scroll">
           <table>
             <thead><tr><th>Paciente</th><th>Aluno responsável</th><th>Data</th><th>Turno</th><th>Procedimento</th><th>Status</th><th>Ações</th></tr></thead>
             <tbody>
               {carregando && <tr><td colSpan="7" className="agendamento-vazio">Carregando consultas...</td></tr>}
-              {!carregando && !agendamentos.length && <tr><td colSpan="7" className="agendamento-vazio">Nenhuma consulta encontrada.</td></tr>}
-              {!carregando && agendamentos.map((consulta) => {
+              {!carregando && !consultas.length && <tr><td colSpan="7" className="agendamento-vazio">Nenhuma consulta encontrada.</td></tr>}
+              {!carregando && consultas.map((consulta) => {
                 const ativa = consulta.status === 'AGENDADO' || consulta.status === 'CONFIRMADA_24H'
                 return <tr key={consulta.id}>
                   <td><strong>{consulta.paciente}</strong><small>Consulta #{consulta.id}</small></td>
@@ -405,12 +405,12 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
 
       <section className="agenda-agendamento" aria-labelledby="agenda-agendamento-titulo">
         <header className="agenda-agendamento-cabecalho">
-          <div><h3 id="agenda-agendamento-titulo">Agendamento, remarcação e cancelamento</h3><p>Somente a secretaria oficializa estas ações.</p></div>
+          <div><h3 id="agenda-agendamento-titulo">Gerenciar consultas</h3><p>Somente a secretaria oficializa estas ações.</p></div>
         </header>
         <div className="agenda-agendamento-layout">
           <form className="agenda-painel-novo" id="novo-agendamento-form" onSubmit={confirmarNovo}>
             <header className="agenda-painel-topo">
-              <div><h4>Novo agendamento</h4><p>Paciente triado da fila de espera</p></div>
+              <div><h4>Nova consulta</h4><p>Paciente triado da fila de espera</p></div>
               <span className="agenda-selo-urgencia">{filaSelecionada?.nivelUrgencia || 'Fila de espera'}</span>
             </header>
             <div className="agenda-info-paciente">
@@ -445,7 +445,7 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
       </section>
       {remarcando && <div className="agendamento-modal-fundo"><form className="agendamento-modal" onSubmit={confirmarRemarcacao}>
         <button type="button" className="agendamento-fechar" aria-label="Fechar" onClick={() => { setRemarcando(null); setDisponibilidade([]); setAlternativas([]) }}><X size={18} /></button>
-        <span className="agendamentos-etiqueta">ALTERAR CONSULTA #{remarcando.id}</span><h2>Remarcar consulta</h2>
+        <span className="agenda-consultas-etiqueta">ALTERAR CONSULTA #{remarcando.id}</span><h2>Remarcar consulta</h2>
         <p className="agendamento-atual">{remarcando.paciente} · {dataBR(remarcando.data)} · {turnoBR(remarcando.turno)} · {remarcando.aluno}</p>
         {erroFormulario && <div className="agendamento-alerta erro" role="alert">{erroFormulario}</div>}
         <div className="agendamento-grade-campos"><label>Nova data<input type="date" min={hoje()} max={maisTarde(90)} required value={novaVaga.data} onChange={(e) => setNovaVaga({ data: e.target.value, turno: '', cadeiraId: '' })} /></label><label>Novo turno<select required disabled={!novaVaga.data} value={novaVaga.turno} onChange={(e) => setNovaVaga({ ...novaVaga, turno: e.target.value, cadeiraId: '' })}><option value="">Selecione</option>{opcoesRemarcacao.map((turno) => <option key={turno} value={turno}>{turnoBR(turno)}</option>)}</select></label></div>
@@ -457,14 +457,14 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
 
       {comprovante && <div className="agendamento-modal-fundo"><section className="agendamento-modal">
         <button type="button" className="agendamento-fechar" aria-label="Fechar" onClick={() => setComprovante(null)}><X size={18} /></button>
-        <span className="agendamentos-etiqueta">OPERAÇÃO CONCLUÍDA</span><h2>Comprovante da consulta</h2>
+        <span className="agenda-consultas-etiqueta">OPERAÇÃO CONCLUÍDA</span><h2>Comprovante da consulta</h2>
         <dl className="agendamento-comprovante"><div><dt>Paciente</dt><dd>{comprovante.paciente}</dd></div><div><dt>Aluno responsável</dt><dd>{comprovante.aluno}</dd></div><div><dt>Data e turno</dt><dd>{dataBR(comprovante.data)} · {turnoBR(comprovante.turno)}</dd></div><div><dt>Procedimento</dt><dd>{comprovante.procedimento || comprovante.especialidade || '—'}</dd></div><div><dt>Status</dt><dd>{comprovante.status === 'AGENDADO' ? 'Agendado' : 'Cancelado'}</dd></div></dl>
         <button className="agendamento-botao-secundario" type="button" onClick={() => abrirNotificacoes(comprovante.id)}><Bell size={15} /> Ver mensagem simulada</button>
       </section></div>}
 
       {notificacoes && <div className="agendamento-modal-fundo"><section className="agendamento-modal">
         <button type="button" className="agendamento-fechar" aria-label="Fechar" onClick={() => setNotificacoes(null)}><X size={18} /></button>
-        <span className="agendamentos-etiqueta">WHATSAPP · SIMULAÇÃO</span><h2>Notificações geradas</h2>
+        <span className="agenda-consultas-etiqueta">WHATSAPP · SIMULAÇÃO</span><h2>Notificações geradas</h2>
         {!notificacoes.length && <p>Nenhuma notificação foi registrada para esta consulta.</p>}
         {notificacoes.map((item) => <article className="agendamento-mensagem" key={item.id}>
           <header><strong>{item.tipo.replaceAll('_', ' ')}</strong><span>{item.status === 'PENDENTE' ? 'Pendente de envio manual' : item.status}</span></header>
@@ -483,4 +483,4 @@ function AgendamentosSecretaria({ slotInicial, aoLimparSlot, aoAlterar }) {
   )
 }
 
-export default AgendamentosSecretaria
+export default AgendaConsultas

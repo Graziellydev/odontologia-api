@@ -18,7 +18,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-public class NotificacaoAgendamentoService {
+public class NotificacaoAgendaService {
 
     private static final DateTimeFormatter DATA_BR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final AgendaConsultaRepository agenda;

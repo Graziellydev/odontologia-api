@@ -93,21 +93,21 @@ odontologia-api
 |   |   |   |                   |   \-- SecurityConfig.java
 |   |   |   |                   |-- consultas
 |   |   |   |                   |   |-- controller
-|   |   |   |                   |   |   |-- AgendamentoController.java
+|   |   |   |                   |   |   |-- AgendaController.java
 |   |   |   |                   |   |   |-- CadeiraController.java
 |   |   |   |                   |   |   |-- FaltaController.java
 |   |   |   |                   |   |   \-- VagaController.java
 |   |   |   |                   |   |-- dto
-|   |   |   |                   |   |   |-- AgendamentoRequestDTO.java
-|   |   |   |                   |   |   |-- AgendamentoResponseDTO.java
-|   |   |   |                   |   |   |-- AlunoAgendamentoDTO.java
+|   |   |   |                   |   |   |-- ConsultaRequestDTO.java
+|   |   |   |                   |   |   |-- ConsultaResponseDTO.java
+|   |   |   |                   |   |   |-- AlunoAgendaDTO.java
 |   |   |   |                   |   |   |-- AusenciaResponseDTO.java
 |   |   |   |                   |   |   |-- BloqueioTurnoRequestDTO.java
 |   |   |   |                   |   |   |-- BloqueioVagaRequestDTO.java
 |   |   |   |                   |   |   |-- CadeiraResponseDTO.java
 |   |   |   |                   |   |   |-- DisponibilidadeDTO.java
 |   |   |   |                   |   |   |-- FaltaRequestDTO.java
-|   |   |   |                   |   |   |-- FilaAgendamentoDTO.java
+|   |   |   |                   |   |   |-- FilaAgendaDTO.java
 |   |   |   |                   |   |   |-- GerarTurnosRequestDTO.java
 |   |   |   |                   |   |   |-- GerarTurnosResponseDTO.java
 |   |   |   |                   |   |   |-- NotificacaoConsultaDTO.java
@@ -128,10 +128,10 @@ odontologia-api
 |   |   |   |                   |   |   |-- VagaGestaoRepository.java
 |   |   |   |                   |   |   \-- VagaRepository.java
 |   |   |   |                   |   \-- service
-|   |   |   |                   |       |-- AgendamentoService.java
+|   |   |   |                   |       |-- AgendaService.java
 |   |   |   |                   |       |-- ConsultaFaltaService.java
 |   |   |   |                   |       |-- GestaoVagasService.java
-|   |   |   |                   |       \-- NotificacaoAgendamentoService.java
+|   |   |   |                   |       \-- NotificacaoAgendaService.java
 |   |   |   |                   |-- controller
 |   |   |   |                   |   |-- AutenticacaoController.java
 |   |   |   |                   |   |-- CatalogoSolicitacaoController.java
@@ -331,10 +331,10 @@ odontologia-api
 |   |       |                   |   |   |-- VagaRepositoryAvailabilityTest.java
 |   |       |                   |   |   \-- VagaUniqueConstraintTest.java
 |   |       |                   |   \-- service
-|   |       |                   |       |-- AgendamentoServiceTest.java
+|   |       |                   |       |-- AgendaServiceTest.java
 |   |       |                   |       |-- ConsultaFaltaServiceTest.java
 |   |       |                   |       |-- GestaoVagasServiceTest.java
-|   |       |                   |       \-- NotificacaoAgendamentoServiceTest.java
+|   |       |                   |       \-- NotificacaoAgendaServiceTest.java
 |   |       |                   |-- controller
 |   |       |                   |   |-- DesempenhoAcademicoControllerTest.java
 |   |       |                   |   \-- MetricasCoordenadorControllerTest.java
@@ -467,8 +467,8 @@ odontologia-api
 |   |   |   |-- EncerrarAtendimento.css
 |   |   |   \-- EncerrarAtendimento.jsx
 |   |   |-- Secretaria
-|   |   |   |-- AgendamentosSecretaria.css
-|   |   |   |-- AgendamentosSecretaria.jsx
+|   |   |   |-- AgendaConsultas.css
+|   |   |   |-- AgendaConsultas.jsx
 |   |   |   |-- AgendaSecretaria.css
 |   |   |   |-- AgendaSecretaria.jsx
 |   |   |   |-- ComunicacaoWhatsapp.css
@@ -480,7 +480,7 @@ odontologia-api
 |   |   |-- service
 |   |   |   \-- FilaEsperaService.js
 |   |   |-- services
-|   |   |   |-- agendamentoService.js
+|   |   |   |-- agendaService.js
 |   |   |   |-- autenticacaoService.js
 |   |   |   |-- desempenhoAcademicoService.js
 |   |   |   |-- FaltasService.js

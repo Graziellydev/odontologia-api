@@ -21,12 +21,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class NotificacaoAgendamentoServiceTest {
+class NotificacaoAgendaServiceTest {
 
     @Mock private AgendaConsultaRepository agenda;
     @Mock private NotificacaoWhatsappRepository notificacoes;
     @Mock private AutomacaoWhatsappService automacoes;
-    @InjectMocks private NotificacaoAgendamentoService service;
+    @InjectMocks private NotificacaoAgendaService service;
 
     @Test
     void cancelamentoSimuladoIncluiDataTurnoFilaEPermanecePendenteDeIntegracao() {

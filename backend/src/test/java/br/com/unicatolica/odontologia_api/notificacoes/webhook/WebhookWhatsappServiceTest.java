@@ -40,7 +40,7 @@ class WebhookWhatsappServiceTest {
     }
 
     @Test
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings("unchecked")
     void registraFalhaOperacionalSemExporTelefoneOuResposta(CapturedOutput output) {
         String telefone = "11987654321";
         String respostaValida = "1";
@@ -61,7 +61,7 @@ class WebhookWhatsappServiceTest {
     }
 
     @Test
-    @SuppressWarnings({"rawtypes", "unchecked"})
+@SuppressWarnings("unchecked")
     void multiplosAvisosPendentesParaMesmoNumeroFalhamFechados() {
         var primeiro = new NotificacaoPendenteWebhook(1L, 10L, 20L,
                 "LEMBRETE_24H", "11999999999", "AGENDADO", 30L);
