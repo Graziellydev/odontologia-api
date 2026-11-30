@@ -31,8 +31,18 @@
 .auth-presentation-footer { margin-top: auto; padding-top: 24px; color: #78838a; font-size: 11px; }
 .auth-presentation-footer span { padding: 0 5px; color: var(--auth-orange); }
 .auth-access { display: grid; place-items: center; min-width: 0; padding: 56px 32px; background: #fff; }
-.auth-access-content { width: min(100%, 544px); }
-.auth-heading { margin-bottom: 30px; }
+.auth-access-content { width: min(100%, 444px); }
+.auth-page .auth-heading {
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0 0 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
 .auth-eyebrow { color: var(--auth-orange); font-size: 11px; font-weight: 800; letter-spacing: 1.3px; }
 .auth-heading h2 { margin: 12px 0 7px; color: #273138; font-size: 30px; line-height: 1.2; font-weight: 750; letter-spacing: -.55px; }
 .auth-heading p { color: var(--auth-muted); font-size: 14px; line-height: 1.55; }

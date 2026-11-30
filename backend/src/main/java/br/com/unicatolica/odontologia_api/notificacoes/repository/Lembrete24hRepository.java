@@ -16,12 +16,17 @@ public class Lembrete24hRepository {
     public List<CandidatoLembrete24h> listarCandidatos(LocalDate dataConsulta) {
         return jdbc.query("""
                 SELECT c.id AS consulta_id, c.paciente_id, p.nome_completo,
-                       v.data AS data_consulta, v.turno, tm.conteudo AS template
+                       v.data AS data_consulta, v.turno, u.nome AS profissional,
+                       pr.nome AS procedimento, tm.conteudo AS template
                 FROM consultas c
                 JOIN vagas v ON v.id = c.vaga_id
                 JOIN pacientes p ON p.id = c.paciente_id
-                LEFT JOIN templates_mensagem tm
-                       ON tm.codigo = 'LEMBRETE_24H' AND tm.ativo = TRUE
+                LEFT JOIN usuarios u ON u.id = c.aluno_id
+                LEFT JOIN procedimentos pr ON pr.id = c.procedimento_id
+                JOIN automacoes_whatsapp a
+                     ON a.codigo = 'LEMBRETE_24H' AND a.ativo = TRUE
+                JOIN templates_mensagem tm
+                     ON tm.codigo = a.template_codigo AND tm.ativo = TRUE
                 WHERE v.data = ?
                   AND c.status_consulta = 'AGENDADO'
                   AND NOT EXISTS (
@@ -36,6 +41,8 @@ public class Lembrete24hRepository {
                 rs.getString("nome_completo"),
                 rs.getObject("data_consulta", LocalDate.class),
                 rs.getString("turno"),
+                rs.getString("profissional"),
+                rs.getString("procedimento"),
                 rs.getString("template")), dataConsulta);
     }
 

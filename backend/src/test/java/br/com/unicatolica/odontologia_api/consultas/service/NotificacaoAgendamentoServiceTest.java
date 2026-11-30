@@ -5,6 +5,7 @@ import br.com.unicatolica.odontologia_api.consultas.entity.NotificacaoWhatsapp;
 import br.com.unicatolica.odontologia_api.consultas.repository.AgendaConsultaRepository;
 import br.com.unicatolica.odontologia_api.consultas.repository.NotificacaoWhatsappRepository;
 import br.com.unicatolica.odontologia_api.model.Paciente;
+import br.com.unicatolica.odontologia_api.notificacoes.automacoes.AutomacaoWhatsappService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -24,6 +25,7 @@ class NotificacaoAgendamentoServiceTest {
 
     @Mock private AgendaConsultaRepository agenda;
     @Mock private NotificacaoWhatsappRepository notificacoes;
+    @Mock private AutomacaoWhatsappService automacoes;
     @InjectMocks private NotificacaoAgendamentoService service;
 
     @Test
@@ -34,6 +36,7 @@ class NotificacaoAgendamentoServiceTest {
         paciente.setId(22L);
         paciente.setNomeCompleto("Maria da Silva");
         LocalDate data = LocalDate.of(2026, 12, 4);
+        when(automacoes.ativa("AVISO_CANCELAMENTO")).thenReturn(true);
         when(agenda.buscarTemplate("AVISO_CANCELAMENTO"))
                 .thenReturn("Olá, {{nome_paciente}}! Sua consulta de {{data}} foi cancelada. Você permanece na fila de espera.");
         when(notificacoes.saveAndFlush(any(NotificacaoWhatsapp.class)))
@@ -58,6 +61,7 @@ class NotificacaoAgendamentoServiceTest {
         Paciente paciente = new Paciente();
         paciente.setId(32L);
         paciente.setNomeCompleto("Paciente de teste");
+        when(automacoes.ativa("AVISO_REMARCACAO")).thenReturn(true);
         when(agenda.buscarTemplate("AVISO_REMARCACAO"))
                 .thenReturn("Consulta remarcada para {{data}}, turno {{turno}}.");
         when(notificacoes.saveAndFlush(any(NotificacaoWhatsapp.class)))

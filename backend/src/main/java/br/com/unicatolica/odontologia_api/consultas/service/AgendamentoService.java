@@ -135,7 +135,7 @@ public class AgendamentoService {
             NotificacaoWhatsapp notificacao = notificacaoService.registrar(
                     consulta, paciente, request.data(), request.turno().name(),
                     "COMPROVANTE_AGENDAMENTO", secretariaId);
-            return agenda.buscarAgendamento(consulta.getId(), notificacao.getId());
+            return agenda.buscarAgendamento(consulta.getId(), notificacao == null ? null : notificacao.getId());
         } catch (DataIntegrityViolationException erro) {
             throw conflitoConcorrencia(erro);
         }
@@ -169,7 +169,7 @@ public class AgendamentoService {
             filaRepository.saveAndFlush(fila);
             NotificacaoWhatsapp notificacao = notificacaoService.registrar(
                     consulta, paciente, vaga.getData(), vaga.getTurno(), "AVISO_CANCELAMENTO", secretariaId);
-            return agenda.buscarAgendamento(consulta.getId(), notificacao.getId());
+            return agenda.buscarAgendamento(consulta.getId(), notificacao == null ? null : notificacao.getId());
         } catch (DataIntegrityViolationException erro) {
             throw conflitoConcorrencia(erro);
         }
@@ -220,7 +220,7 @@ public class AgendamentoService {
             NotificacaoWhatsapp notificacao = notificacaoService.registrar(
                     remarcada, paciente, request.data(), request.turno().name(),
                     "AVISO_REMARCACAO", secretariaId);
-            return agenda.buscarAgendamento(remarcada.getId(), notificacao.getId());
+            return agenda.buscarAgendamento(remarcada.getId(), notificacao == null ? null : notificacao.getId());
         } catch (DataIntegrityViolationException erro) {
             throw conflitoConcorrencia(erro);
         }
