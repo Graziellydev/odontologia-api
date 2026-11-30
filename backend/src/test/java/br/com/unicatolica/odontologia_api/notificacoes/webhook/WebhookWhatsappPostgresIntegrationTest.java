@@ -3,6 +3,8 @@ package br.com.unicatolica.odontologia_api.notificacoes.webhook;
 import br.com.unicatolica.odontologia_api.notificacoes.service.Lembrete24hService;
 import br.com.unicatolica.odontologia_api.notificacoes.service.NotificacaoConclusaoService;
 import br.com.unicatolica.odontologia_api.notificacoes.repository.Lembrete24hRepository;
+import br.com.unicatolica.odontologia_api.notificacoes.chamadas.ChamadaRapidaService;
+import br.com.unicatolica.odontologia_api.notificacoes.templates.TemplateWhatsappService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
@@ -16,6 +18,12 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -31,7 +39,12 @@ import java.io.IOException;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
+import static br.com.unicatolica.odontologia_api.CsrfTestSupport.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -47,6 +60,8 @@ class WebhookWhatsappPostgresIntegrationTest {
     @Autowired private MockMvc mvc;
     @Autowired private Lembrete24hService lembretes;
     @Autowired private NotificacaoConclusaoService conclusao;
+    @Autowired private ChamadaRapidaService chamadasRapidas;
+    @Autowired private TemplateWhatsappService templatesWhatsapp;
     @MockitoSpyBean private Lembrete24hRepository lembreteRepository;
 
     private Long usuarioId;
@@ -200,6 +215,60 @@ class WebhookWhatsappPostgresIntegrationTest {
         }
         assertEquals(1, contar("LEMBRETE_24H"));
         assertEquals("PENDENTE", statusNotificacao("LEMBRETE_24H"));
+    }
+
+    @Test
+    void lembreteSeguinteUsaModeloEditadoPersistido() {
+        String templateInicial = jdbc.queryForObject(
+                "SELECT conteudo FROM templates_mensagem WHERE codigo='LEMBRETE_24H'", String.class);
+        try {
+            jdbc.update("UPDATE templates_mensagem SET conteudo=? WHERE codigo='LEMBRETE_24H'",
+                    "Olá {{nome_paciente}}: versão Secretaria {{data}} {{turno}}.");
+            var candidatos = lembreteRepository.listarCandidatos(dataConsulta).stream()
+                    .filter(candidato -> consultaId.equals(candidato.consultaId())).toList();
+            assertEquals(1, candidatos.size());
+            doReturn(candidatos).when(lembreteRepository).listarCandidatos(dataConsulta);
+
+            assertEquals(1, lembretes.processar(LocalDate.now()));
+
+            String mensagem = jdbc.queryForObject(
+                    "SELECT conteudo_mensagem FROM notificacoes_whatsapp WHERE consulta_id=? AND tipo_mensagem='LEMBRETE_24H'",
+                    String.class, consultaId);
+            assertTrue(mensagem.contains("versão Secretaria"));
+            assertTrue(mensagem.contains("RF009 paciente"));
+        } finally {
+            jdbc.update("UPDATE templates_mensagem SET conteudo=? WHERE codigo='LEMBRETE_24H'", templateInicial);
+        }
+    }
+
+    @Test
+    void endpointSecretariaPersisteModeloELeituraRetornaEdicao() throws Exception {
+        String original = jdbc.queryForObject(
+                "SELECT conteudo FROM templates_mensagem WHERE codigo='LEMBRETE_24H'", String.class);
+        Long secretariaId = jdbc.queryForObject(
+                "SELECT id FROM usuarios WHERE perfil='SECRETARIA' ORDER BY id LIMIT 1", Long.class);
+        String email = jdbc.queryForObject(
+                "SELECT email FROM usuarios WHERE id=?", String.class, secretariaId);
+        String editado = "Olá {{nomePaciente}}. Confirme {{dataConsulta}}.";
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                email, null, List.of(new SimpleGrantedAuthority("SECRETARIA"))));
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        try {
+            mvc.perform(put("/api/notificacoes/modelos/LEMBRETE_24H")
+                            .session(session).with(csrf()).contentType("application/json")
+                            .content("{\"conteudo\":\"" + editado + "\"}"))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                    .andExpect(jsonPath("$.conteudo").value(editado))
+                    .andExpect(jsonPath("$.atualizadoPorId").value(secretariaId));
+            assertEquals(editado, templatesWhatsapp.listar().stream()
+                    .filter(modelo -> modelo.codigo().equals("LEMBRETE_24H"))
+                    .findFirst().orElseThrow().conteudo());
+        } finally {
+            jdbc.update("UPDATE templates_mensagem SET conteudo=?, atualizado_por_id=NULL, atualizado_em=now() "
+                    + "WHERE codigo='LEMBRETE_24H'", original);
+        }
     }
 
     @Test
@@ -377,6 +446,16 @@ class WebhookWhatsappPostgresIntegrationTest {
                 ORDER BY n.id
                 """, (rs, row) -> rs.getLong(1), consultaId);
         assertEquals(List.of(pacientesOferta.get(2), pacientesOferta.get(1), pacientesOferta.get(0)), notificados);
+        var painel = chamadasRapidas.listar().stream()
+                .filter(item -> item.consultaOrigemId().equals(consultaId))
+                .findFirst().orElseThrow();
+        assertEquals(List.of(pacientesOferta.get(2), pacientesOferta.get(1), pacientesOferta.get(0)),
+                painel.candidatos().stream().map(candidato -> candidato.pacienteId()).toList());
+        assertEquals("•••••" + telefonesOferta.get(2).replaceAll("\\D", "")
+                        .substring(telefonesOferta.get(2).replaceAll("\\D", "").length() - 4),
+                painel.candidatos().getFirst().telefoneMascarado());
+        assertEquals("AGUARDANDO", painel.candidatos().getFirst().situacaoOferta());
+        assertNull(painel.primeiroAceite());
         assertEquals(3, contar("OFERTA_VAGA_DESISTENCIA"));
         assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM notificacoes_whatsapp "
                 + "WHERE consulta_id=? AND tipo_mensagem='OFERTA_VAGA_DESISTENCIA' AND status_envio='PENDENTE'",

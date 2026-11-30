@@ -15,7 +15,9 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 @RequiredArgsConstructor
@@ -205,6 +207,23 @@ public class AgendaConsultaRepository {
                 SELECT conteudo FROM templates_mensagem WHERE codigo = ? AND ativo = TRUE
                 """, (rs, row) -> rs.getString("conteudo"), codigo);
         return conteudos.isEmpty() ? null : conteudos.get(0);
+    }
+
+    public Map<String, String> buscarDadosTemplate(Long consultaId) {
+        return jdbc.query("""
+                SELECT u.nome AS profissional, pr.nome AS procedimento
+                FROM consultas c
+                LEFT JOIN usuarios u ON u.id = c.aluno_id
+                LEFT JOIN procedimentos pr ON pr.id = c.procedimento_id
+                WHERE c.id = ?
+                """, rs -> {
+            Map<String, String> valores = new HashMap<>();
+            if (rs.next()) {
+                valores.put("profissional", rs.getString("profissional"));
+                valores.put("procedimento", rs.getString("procedimento"));
+            }
+            return valores;
+        }, consultaId);
     }
 
     public boolean existeConflitoDeAluno(long alunoId, LocalDate data, String turno, Long consultaIgnorada) {

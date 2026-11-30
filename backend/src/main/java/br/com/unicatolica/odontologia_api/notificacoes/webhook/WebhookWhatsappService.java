@@ -2,6 +2,7 @@ package br.com.unicatolica.odontologia_api.notificacoes.webhook;
 
 import br.com.unicatolica.odontologia_api.notificacoes.service.LinkWhatsapp;
 import br.com.unicatolica.odontologia_api.notificacoes.service.NotificacaoErrorLogger;
+import br.com.unicatolica.odontologia_api.notificacoes.templates.TemplateWhatsappRenderer;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.Normalizer;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -195,14 +197,14 @@ public class WebhookWhatsappService {
     }
 
     private void notificarChamadaRapida(long consultaId) {
-        jdbc.update("""
-                INSERT INTO notificacoes_whatsapp
-                    (paciente_id,consulta_id,tipo_mensagem,conteudo_mensagem,enviado_por_id,status_envio)
-                SELECT f.paciente_id,c.id,'OFERTA_VAGA_DESISTENCIA',
-                  replace(replace(replace(tm.conteudo,'{{nome_paciente}}',p.nome_completo),
-                    '{{data}}',to_char(v.data,'DD/MM/YYYY')),
-                    '{{turno}}',CASE v.turno WHEN 'MANHA' THEN 'manha' ELSE 'tarde' END),
-                  NULL,'PENDENTE'
+        String codigo = "OFERTA_VAGA_DESISTENCIA";
+        if (!automacaoAtiva(codigo)) {
+            registrarExecucao(codigo, "DESATIVADA", 0, null);
+            return;
+        }
+        List<Map<String, Object>> candidatos = jdbc.queryForList("""
+                SELECT f.paciente_id, p.nome_completo, c.id AS consulta_id, v.data, v.turno,
+                       responsavel.nome AS profissional, pr.nome AS procedimento, tm.conteudo
                 FROM consultas c JOIN vagas v ON v.id=c.vaga_id
                 JOIN turmas t ON t.id=c.turma_id JOIN disciplinas d ON d.id=t.disciplina_id AND d.ativo
                 JOIN fila_espera f ON f.status_fila='AGUARDANDO'
@@ -210,41 +212,109 @@ public class WebhookWhatsappService {
                   AND f.classe IS NOT DISTINCT FROM c.classe
                 JOIN pacientes p ON p.id=f.paciente_id AND p.situacao='ATIVO'
                 JOIN procedimentos pr ON pr.id=f.procedimento_id AND pr.ativo
-                JOIN templates_mensagem tm ON tm.codigo='OFERTA_VAGA_DESISTENCIA' AND tm.ativo=TRUE
+                LEFT JOIN usuarios responsavel ON responsavel.id=c.aluno_id
+                JOIN automacoes_whatsapp a ON a.codigo=? AND a.ativo=TRUE
+                JOIN templates_mensagem tm ON tm.codigo=a.template_codigo AND tm.ativo=TRUE
                 WHERE c.id=? AND c.status_consulta='CANCELADO_PACIENTE'
                   AND f.id IS DISTINCT FROM c.fila_espera_id
                   AND fn_procedimento_permitido(d.id,f.procedimento_id,f.dente,f.classe)
-                  AND NOT EXISTS (SELECT 1 FROM consultas a WHERE a.fila_espera_id=f.id
-                    AND a.status_consulta NOT IN ('CANCELADO_SECRETARIA','CANCELADO_PACIENTE'))
+                  AND NOT EXISTS (SELECT 1 FROM consultas ativa WHERE ativa.fila_espera_id=f.id
+                    AND ativa.status_consulta NOT IN ('CANCELADO_SECRETARIA','CANCELADO_PACIENTE'))
                   AND NOT EXISTS (SELECT 1 FROM consultas cp JOIN vagas vp ON vp.id=cp.vaga_id
                     WHERE cp.paciente_id=f.paciente_id AND vp.data=v.data AND vp.turno=v.turno
                     AND cp.status_consulta NOT IN ('CANCELADO_SECRETARIA','CANCELADO_PACIENTE'))
                 ORDER BY CASE f.nivel_urgencia WHEN 'ALTA' THEN 1 WHEN 'PNE' THEN 2
                          WHEN 'MEDIA' THEN 3 ELSE 4 END,
                          f.data_entrada_fila ASC,f.prioridade_reagendamento DESC
-                ON CONFLICT DO NOTHING
-                """,consultaId);
+                """, codigo, consultaId);
+        int preparadas = 0;
+        for (Map<String, Object> candidato : candidatos) {
+            Map<String, String> valores = new HashMap<>();
+            String nome = (String) candidato.get("nome_completo");
+            String data = DATA_BR.format(((java.sql.Date) candidato.get("data")).toLocalDate());
+            String turno = "MANHA".equals(candidato.get("turno")) ? "manhã" : "tarde";
+            valores.put("nome_paciente", nome);
+            valores.put("nomePaciente", nome);
+            valores.put("nome_clinica", "Clínica de Odontologia da UniCatólica");
+            valores.put("nomeClinica", "Clínica de Odontologia da UniCatólica");
+            valores.put("data", data);
+            valores.put("data_consulta", data);
+            valores.put("dataConsulta", data);
+            valores.put("turno", turno);
+            valores.put("profissional", (String) candidato.get("profissional"));
+            valores.put("procedimento", (String) candidato.get("procedimento"));
+            String conteudo = TemplateWhatsappRenderer.renderizar(codigo,
+                    (String) candidato.get("conteudo"), valores);
+            preparadas += jdbc.update("""
+                    INSERT INTO notificacoes_whatsapp
+                        (paciente_id, consulta_id, tipo_mensagem, conteudo_mensagem,
+                         enviado_por_id, status_envio)
+                    VALUES (?, ?, ?, ?, NULL, 'PENDENTE')
+                    ON CONFLICT DO NOTHING
+                    """, candidato.get("paciente_id"), candidato.get("consulta_id"), codigo, conteudo);
+        }
+        registrarExecucao(codigo, "PREPARADA", preparadas, null);
     }
 
-    private void gravarAvisoCancelamento(long consultaId,Long pacienteId) {
-        Map<String,Object> d=jdbc.queryForMap("""
-                SELECT p.nome_completo,v.data,v.turno,tm.conteudo
+    private void gravarAvisoCancelamento(long consultaId, Long pacienteId) {
+        String codigo = "AVISO_CANCELAMENTO";
+        if (!automacaoAtiva(codigo)) {
+            registrarExecucao(codigo, "DESATIVADA", 0, null);
+            return;
+        }
+        Map<String, Object> dados = jdbc.queryForMap("""
+                SELECT p.nome_completo,v.data,v.turno,tm.conteudo,
+                       responsavel.nome AS profissional,pr.nome AS procedimento
                 FROM consultas c JOIN pacientes p ON p.id=c.paciente_id
                 JOIN vagas v ON v.id=c.vaga_id
-                LEFT JOIN templates_mensagem tm ON tm.codigo='AVISO_CANCELAMENTO' AND tm.ativo=TRUE
+                LEFT JOIN usuarios responsavel ON responsavel.id=c.aluno_id
+                LEFT JOIN procedimentos pr ON pr.id=c.procedimento_id
+                JOIN automacoes_whatsapp a ON a.codigo=? AND a.ativo=TRUE
+                JOIN templates_mensagem tm ON tm.codigo=a.template_codigo AND tm.ativo=TRUE
                 WHERE c.id=?
-                """,consultaId);
-        String template=(String)d.get("conteudo");
-        if(template==null) template="Ola, {{nome_paciente}}! Sua consulta de {{data}} foi cancelada. Voce permanece na fila de espera.";
-        String turno="MANHA".equals(d.get("turno"))?"manha":"tarde";
-        String mensagem=template.replace("{{nome_paciente}}",(String)d.get("nome_completo"))
-                .replace("{{data}}",DATA_BR.format(((java.sql.Date)d.get("data")).toLocalDate()))
-                .replace("{{turno}}",turno);
-        jdbc.update("""
+                """, codigo, consultaId);
+        String data = DATA_BR.format(((java.sql.Date) dados.get("data")).toLocalDate());
+        String turno = "MANHA".equals(dados.get("turno")) ? "manhã" : "tarde";
+        String nome = (String) dados.get("nome_completo");
+        Map<String, String> valores = new HashMap<>();
+        valores.put("nome_paciente", nome);
+        valores.put("nomePaciente", nome);
+        valores.put("nome_clinica", "Clínica de Odontologia da UniCatólica");
+        valores.put("nomeClinica", "Clínica de Odontologia da UniCatólica");
+        valores.put("data", data);
+        valores.put("data_consulta", data);
+        valores.put("dataConsulta", data);
+        valores.put("turno", turno);
+        valores.put("profissional", (String) dados.get("profissional"));
+        valores.put("procedimento", (String) dados.get("procedimento"));
+        String mensagem = TemplateWhatsappRenderer.renderizar(codigo,
+                (String) dados.get("conteudo"), valores);
+        int preparadas = jdbc.update("""
                 INSERT INTO notificacoes_whatsapp
                     (paciente_id,consulta_id,tipo_mensagem,conteudo_mensagem,enviado_por_id,status_envio)
                 VALUES (?,?,'AVISO_CANCELAMENTO',?,NULL,'PENDENTE')
-                """,pacienteId,consultaId,mensagem);
+                """, pacienteId, consultaId, mensagem);
+        registrarExecucao(codigo, "PREPARADA", preparadas, null);
+    }
+
+    private boolean automacaoAtiva(String codigo) {
+        Boolean ativa = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM automacoes_whatsapp a
+                    JOIN templates_mensagem tm ON tm.codigo=a.template_codigo
+                    WHERE a.codigo=? AND a.ativo=TRUE AND tm.ativo=TRUE
+                )
+                """, Boolean.class, codigo);
+        return Boolean.TRUE.equals(ativa);
+    }
+
+    private void registrarExecucao(String codigo, String resultado, int preparados, String erro) {
+        jdbc.update("""
+                INSERT INTO execucoes_automacao_whatsapp
+                    (automacao_codigo, iniciada_em, concluida_em, resultado,
+                     registros_preparados, erro_resumido)
+                VALUES (?, now(), now(), ?, ?, ?)
+                """, codigo, resultado, preparados, erro);
     }
 
     private void gravarMensagem(Long pacienteId,Long consultaId,String tipo,String conteudo) {
