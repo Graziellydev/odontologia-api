@@ -1,4 +1,7 @@
 .agenda-consultas {
+  box-sizing: border-box;
+  width: min(100%, 1440px);
+  margin-inline: auto;
   min-height: 100%;
   padding: 28px clamp(18px, 3vw, 38px) 40px;
   color: #263744;
@@ -9,6 +12,9 @@
   padding: 28px clamp(18px, 3vw, 38px) 40px;
 }
 .agendamentos-cabecalho,.agendamento-tabela-topo,.agendamento-modal-acoes,.agendamento-mensagem header {
+.agenda-consultas *,
+.agenda-consultas *::before,
+.agenda-consultas *::after { box-sizing: border-box; }
 .agenda-consultas-cabecalho,.agendamento-tabela-topo,.agendamento-modal-acoes,.agendamento-mensagem header {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
