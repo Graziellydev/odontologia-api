@@ -5,6 +5,7 @@ import ValidacaoSolicitacoes from "./ValidacaoSolicitacoes.jsx";
 import AnalisarSolicitacao from "./AnalisarSolicitacao.jsx";
 import AgendaSecretaria from "./Secretaria/AgendaSecretaria.jsx";
 import ComunicacaoWhatsapp from "./Secretaria/ComunicacaoWhatsapp.jsx";
+import VisaoGeralSecretaria from "./Secretaria/VisaoGeralSecretaria.jsx";
 import Toast from "./Toast.jsx";
 
 import {
@@ -55,7 +56,7 @@ function FilaEspera({ usuario, onLogout }) {
   const [alocandoId, setAlocandoId] = useState(null);
   const [erroCadastro, setErroCadastro] = useState("");
   const [menuAberto, setMenuAberto] = useState(false);
-  const [telaAtiva, setTelaAtiva] = useState("fila");
+  const [telaAtiva, setTelaAtiva] = useState("visao-geral");
   const [solicitacaoSelecionada, setSolicitacaoSelecionada] = useState(null);
   const [revisaoSolicitacoes, setRevisaoSolicitacoes] = useState(0);
   const registrarDecisao = useCallback((resultado) => {
@@ -350,7 +351,8 @@ function FilaEspera({ usuario, onLogout }) {
                   key={item.nome}
                   type="button"
                   className={`item-menu ${
-                    ((item.icone === ListOrdered && telaAtiva === "fila") ||
+                    ((item.icone === LayoutDashboard && telaAtiva === "visao-geral") ||
+                      (item.icone === ListOrdered && telaAtiva === "fila") ||
                       (item.icone === Users && telaAtiva === "pacientes") ||
                       (item.icone === ClipboardList && telaAtiva === "solicitacoes") ||
                       (item.icone === CalendarDays && telaAtiva === "agenda")) ? "ativo" : ""
@@ -358,7 +360,9 @@ function FilaEspera({ usuario, onLogout }) {
                   onClick={() => {
                     setMenuAberto(false);
 
-                    if (item.nome === "Pacientes") {
+                    if (item.nome === "Visão geral") {
+                      setTelaAtiva("visao-geral");
+                    } else if (item.nome === "Pacientes") {
                       setTelaAtiva("pacientes");
                     } else if (item.nome === "Fila de espera") {
                       setTelaAtiva("fila");
@@ -432,7 +436,7 @@ function FilaEspera({ usuario, onLogout }) {
             </button>
 
             <span>
-              Clínica acadêmica / Secretaria / {telaAtiva === "pacientes" ? "Pacientes" : telaAtiva === "solicitacoes" ? "Solicitações" : telaAtiva === "agenda" ? "Agenda" : telaAtiva === "comunicacao" ? "Comunicação" : "Fila de espera"}
+              Clínica acadêmica / Secretaria / {telaAtiva === "visao-geral" ? "Visão geral" : telaAtiva === "pacientes" ? "Pacientes" : telaAtiva === "solicitacoes" ? "Solicitações" : telaAtiva === "agendamentos" ? "Agendamentos" : telaAtiva === "agenda" ? "Gestão de faltas" : telaAtiva === "comunicacao" ? "Comunicação" : "Fila de espera"}
               {telaAtiva === "solicitacoes" && solicitacaoSelecionada && ` / Analisar REQ-${solicitacaoSelecionada.id}`}
             </span>
           </div>
@@ -454,7 +458,15 @@ function FilaEspera({ usuario, onLogout }) {
           </div>
         </header>
 
-        {telaAtiva === "pacientes" ? (
+        {telaAtiva === "visao-geral" ? (
+          <VisaoGeralSecretaria
+            usuario={usuario}
+            aoNavegar={(tela) => {
+              if (tela === "solicitacoes") setSolicitacaoSelecionada(null);
+              setTelaAtiva(tela);
+            }}
+          />
+        ) : telaAtiva === "pacientes" ? (
           <CadastroPaciente
             nomeUsuario={usuario?.nome || "Secretaria"}
             onLogout={onLogout}

@@ -405,7 +405,11 @@ function AgendaConsultas({ slotInicial, aoLimparSlot, aoAlterar }) {
 
       <section className="agenda-agendamento" aria-labelledby="agenda-agendamento-titulo">
         <header className="agenda-agendamento-cabecalho">
-          <div><h3 id="agenda-agendamento-titulo">Gerenciar consultas</h3><p>Somente a secretaria oficializa estas ações.</p></div>
+          <div>
+            <span className="agenda-agendamento-eyebrow">CLÍNICA ACADÊMICA / SECRETARIA</span>
+            <h3 id="agenda-agendamento-titulo">Agendamento, remarcação e cancelamento</h3>
+            <p>Somente a secretaria oficializa estas ações.</p>
+          </div>
         </header>
         <div className="agenda-agendamento-layout">
           <form className="agenda-painel-novo" id="novo-agendamento-form" onSubmit={confirmarNovo}>
