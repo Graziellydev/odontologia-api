@@ -1,10 +1,10 @@
 package br.com.unicatolica.odontologia_api.consultas.service;
 
-import br.com.unicatolica.odontologia_api.consultas.dto.AgendamentoRequestDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.AgendamentoResponseDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.AlunoAgendamentoDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.ConsultaRequestDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.ConsultaResponseDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.AlunoAgendaDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.DisponibilidadeDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.FilaAgendamentoDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.FilaAgendaDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.NotificacaoConsultaDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.RemarcacaoRequestDTO;
 import br.com.unicatolica.odontologia_api.consultas.entity.Consulta;
@@ -36,7 +36,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class AgendamentoService {
+public class AgendaService {
 
     private final AgendaConsultaRepository agenda;
     private final ConsultaRepository consultas;
@@ -45,16 +45,16 @@ public class AgendamentoService {
     private final FilaEsperaRepository filaRepository;
     private final PacienteRepository pacientes;
     private final UsuarioRepository usuarios;
-    private final NotificacaoAgendamentoService notificacaoService;
+    private final NotificacaoAgendaService notificacaoService;
     private final EntityManager entityManager;
 
     @Transactional(readOnly = true)
-    public List<FilaAgendamentoDTO> listarFila() {
+    public List<FilaAgendaDTO> listarFila() {
         return agenda.listarFilaDisponivel();
     }
 
     @Transactional(readOnly = true)
-    public List<AlunoAgendamentoDTO> listarAlunos(long filaId, LocalDate data, AgendamentoRequestDTO.Turno turno) {
+    public List<AlunoAgendaDTO> listarAlunos(long filaId, LocalDate data, ConsultaRequestDTO.Turno turno) {
         validarData(data);
         exigirFilaElegivel(filaId);
         return agenda.listarAlunosElegiveis(filaId, data, turno.name());
@@ -68,7 +68,7 @@ public class AgendamentoService {
     }
 
     @Transactional(readOnly = true)
-    public List<AgendamentoResponseDTO> listarAgendamentos(LocalDate data, Long alunoId, String status, String busca) {
+    public List<ConsultaResponseDTO> listarConsultas(LocalDate data, Long alunoId, String status, String busca) {
         String filtroStatus = status == null || status.isBlank() ? null : status.trim().toUpperCase();
         if (filtroStatus != null) {
             try {
@@ -78,12 +78,12 @@ public class AgendamentoService {
             }
         }
         String termo = busca == null || busca.isBlank() ? null : busca.trim();
-        return agenda.listarAgendamentos(data, alunoId, filtroStatus, termo);
+        return agenda.listarConsultas(data, alunoId, filtroStatus, termo);
     }
 
     @Transactional(readOnly = true)
-    public AgendamentoResponseDTO buscarAgendamento(long id) {
-        AgendamentoResponseDTO consulta = agenda.buscarAgendamento(id);
+    public ConsultaResponseDTO buscarConsulta(long id) {
+        ConsultaResponseDTO consulta = agenda.buscarConsulta(id);
         if (consulta == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Consulta não encontrada.");
         }
@@ -96,7 +96,7 @@ public class AgendamentoService {
     }
 
     @Transactional
-    public AgendamentoResponseDTO agendar(AgendamentoRequestDTO request, long secretariaId) {
+    public ConsultaResponseDTO agendar(ConsultaRequestDTO request, long secretariaId) {
         validarData(request.data());
         FilaEspera fila = buscarFilaParaAtualizacao(request.filaEsperaId());
         validarStatusFila(fila);
@@ -135,14 +135,14 @@ public class AgendamentoService {
             NotificacaoWhatsapp notificacao = notificacaoService.registrar(
                     consulta, paciente, request.data(), request.turno().name(),
                     "COMPROVANTE_AGENDAMENTO", secretariaId);
-            return agenda.buscarAgendamento(consulta.getId(), notificacao == null ? null : notificacao.getId());
+            return agenda.buscarConsulta(consulta.getId(), notificacao == null ? null : notificacao.getId());
         } catch (DataIntegrityViolationException erro) {
             throw conflitoConcorrencia(erro);
         }
     }
 
     @Transactional
-    public AgendamentoResponseDTO cancelar(long consultaId, long secretariaId) {
+    public ConsultaResponseDTO cancelar(long consultaId, long secretariaId) {
         Consulta consulta = buscarConsultaParaAtualizacao(consultaId);
         validarConsultaAtiva(consulta);
         if (consulta.getFilaEsperaId() == null) {
@@ -169,14 +169,14 @@ public class AgendamentoService {
             filaRepository.saveAndFlush(fila);
             NotificacaoWhatsapp notificacao = notificacaoService.registrar(
                     consulta, paciente, vaga.getData(), vaga.getTurno(), "AVISO_CANCELAMENTO", secretariaId);
-            return agenda.buscarAgendamento(consulta.getId(), notificacao == null ? null : notificacao.getId());
+            return agenda.buscarConsulta(consulta.getId(), notificacao == null ? null : notificacao.getId());
         } catch (DataIntegrityViolationException erro) {
             throw conflitoConcorrencia(erro);
         }
     }
 
     @Transactional
-    public AgendamentoResponseDTO remarcar(long consultaId, RemarcacaoRequestDTO request, long secretariaId) {
+    public ConsultaResponseDTO remarcar(long consultaId, RemarcacaoRequestDTO request, long secretariaId) {
         validarData(request.data());
         Consulta origem = buscarConsultaParaAtualizacao(consultaId);
         validarConsultaAtiva(origem);
@@ -184,7 +184,7 @@ public class AgendamentoService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Esta consulta não está vinculada a uma demanda da fila.");
         }
-        FilaEspera fila = buscarFilaParaAtualizacao(origem.getFilaEsperaId());
+        buscarFilaParaAtualizacao(origem.getFilaEsperaId());
         Paciente paciente = pacientes.buscarPorIdParaAtualizacao(origem.getPacienteId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado."));
         Usuario aluno = buscarAlunoParaAtualizacao(origem.getAlunoId());
@@ -220,7 +220,7 @@ public class AgendamentoService {
             NotificacaoWhatsapp notificacao = notificacaoService.registrar(
                     remarcada, paciente, request.data(), request.turno().name(),
                     "AVISO_REMARCACAO", secretariaId);
-            return agenda.buscarAgendamento(remarcada.getId(), notificacao == null ? null : notificacao.getId());
+            return agenda.buscarConsulta(remarcada.getId(), notificacao == null ? null : notificacao.getId());
         } catch (DataIntegrityViolationException erro) {
             throw conflitoConcorrencia(erro);
         }

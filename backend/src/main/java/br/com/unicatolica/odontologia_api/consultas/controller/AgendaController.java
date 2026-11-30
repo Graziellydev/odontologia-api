@@ -1,13 +1,13 @@
 package br.com.unicatolica.odontologia_api.consultas.controller;
 
-import br.com.unicatolica.odontologia_api.consultas.dto.AgendamentoRequestDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.AgendamentoResponseDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.AlunoAgendamentoDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.ConsultaRequestDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.ConsultaResponseDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.AlunoAgendaDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.DisponibilidadeDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.FilaAgendamentoDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.FilaAgendaDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.NotificacaoConsultaDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.RemarcacaoRequestDTO;
-import br.com.unicatolica.odontologia_api.consultas.service.AgendamentoService;
+import br.com.unicatolica.odontologia_api.consultas.service.AgendaService;
 import br.com.unicatolica.odontologia_api.security.SessaoAluno;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -33,22 +33,22 @@ import java.util.List;
 @RequestMapping("/api/consultas")
 @RequiredArgsConstructor
 @Validated
-public class AgendamentoController {
+public class AgendaController {
 
-    private final AgendamentoService service;
+    private final AgendaService service;
     private final SessaoAluno sessao;
 
     @GetMapping("/fila-disponivel")
-    public List<FilaAgendamentoDTO> filaDisponivel(HttpServletRequest request) {
+    public List<FilaAgendaDTO> filaDisponivel(HttpServletRequest request) {
         sessao.exigirSecretaria(request);
         return service.listarFila();
     }
 
     @GetMapping("/alunos-elegiveis")
-    public List<AlunoAgendamentoDTO> alunosElegiveis(
+    public List<AlunoAgendaDTO> alunosElegiveis(
             @RequestParam @Positive Long filaId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
-            @RequestParam AgendamentoRequestDTO.Turno turno,
+            @RequestParam ConsultaRequestDTO.Turno turno,
             HttpServletRequest request) {
         sessao.exigirSecretaria(request);
         return service.listarAlunos(filaId, data, turno);
@@ -75,37 +75,37 @@ public class AgendamentoController {
     }
 
     @GetMapping
-    public List<AgendamentoResponseDTO> listar(
+    public List<ConsultaResponseDTO> listar(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
             @RequestParam(required = false) @Positive Long alunoId,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String busca,
             HttpServletRequest request) {
         sessao.exigirSecretaria(request);
-        return service.listarAgendamentos(data, alunoId, status, busca);
+        return service.listarConsultas(data, alunoId, status, busca);
     }
 
     @GetMapping("/{id}")
-    public AgendamentoResponseDTO buscar(@PathVariable @Positive Long id, HttpServletRequest request) {
+    public ConsultaResponseDTO buscar(@PathVariable @Positive Long id, HttpServletRequest request) {
         sessao.exigirSecretaria(request);
-        return service.buscarAgendamento(id);
+        return service.buscarConsulta(id);
     }
 
     @PostMapping
-    public ResponseEntity<AgendamentoResponseDTO> agendar(
-            @Valid @RequestBody AgendamentoRequestDTO body,
+    public ResponseEntity<ConsultaResponseDTO> agendar(
+            @Valid @RequestBody ConsultaRequestDTO body,
             HttpServletRequest request) {
         long secretariaId = sessao.exigirSecretaria(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(service.agendar(body, secretariaId));
     }
 
     @PatchMapping("/{id}/cancelar")
-    public AgendamentoResponseDTO cancelar(@PathVariable @Positive Long id, HttpServletRequest request) {
+    public ConsultaResponseDTO cancelar(@PathVariable @Positive Long id, HttpServletRequest request) {
         return service.cancelar(id, sessao.exigirSecretaria(request));
     }
 
     @PostMapping("/{id}/remarcar")
-    public AgendamentoResponseDTO remarcar(
+    public ConsultaResponseDTO remarcar(
             @PathVariable @Positive Long id,
             @Valid @RequestBody RemarcacaoRequestDTO body,
             HttpServletRequest request) {

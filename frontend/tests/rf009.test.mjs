@@ -18,7 +18,7 @@ const vite = await createServer({
   server: { middlewareMode: true, watch: null, hmr: false },
 })
 const { default: Workspace } = await vite.ssrLoadModule('/src/Secretaria/ComunicacaoWhatsapp.jsx')
-const { default: AppointmentManager } = await vite.ssrLoadModule('/src/Secretaria/AgendamentosSecretaria.jsx')
+const { default: AppointmentManager } = await vite.ssrLoadModule('/src/Secretaria/AgendaConsultas.jsx')
 let itens
 let chamadas
 let falharLista
@@ -226,7 +226,7 @@ test('modal de agendamentos compartilha link, desabilita telefone ausente, atual
   falharSimulacao = true
   await user.click(within(document.querySelectorAll('.agendamento-mensagem')[0])
     .getByRole('button', { name: /Simular 2/ }))
-  assert.match((await screen.findByRole('alert')).textContent, /Servico de agendamentos indisponivel/)
+  assert.match((await screen.findByRole('alert')).textContent, /Serviço da agenda indisponível/)
 })
 
 test('administra modelos persistidos, automações e consulta ofertas de chamada rápida', async () => {

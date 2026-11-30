@@ -18,7 +18,7 @@
 - [x] 3.1 Criar componente e estilo compartilhados com posicionamento solicitado, anúncio acessível, fechamento manual/automático e movimento reduzido; testar temporização, nova mensagem e interação por teclado.
 - [x] 3.2 Aplicar toast ao cadastro e remover atalho, estado e callback de triagem; testar sucesso, erro e permanência na tela nos modos integrado e independente.
 - [x] 3.3 Integrar confirmações de FilaEspera e das decisões de ValidacaoSolicitacoes/AnalisarSolicitacao; testar sucesso, erro, ausência de duplicatas e estado persistente.
-- [x] 3.4 Integrar AgendamentosSecretaria preservando comprovante, ações e erros; testar criação, remarcação e cancelamento com sucesso e falha. Testes de confirmação e falha aprovados em agenda-confirmacoes.test.mjs.
+- [x] 3.4 Integrar AgendaConsultas preservando comprovante, ações e erros; testar criação, remarcação e cancelamento com sucesso e falha. Testes de confirmação e falha aprovados em agenda-confirmacoes.test.mjs.
 - [x] 3.5 Integrar AgendaSecretaria/PainelRegistroFalta/PainelReagendamento e TurnosDisponiveisSecretaria; testar falta, reagendamento, criação, bloqueio, desbloqueio e remoção sem sucesso falso. Os cenários de sucesso e falha passaram em agenda-confirmacoes.test.mjs.
 
 ## 4. Integração

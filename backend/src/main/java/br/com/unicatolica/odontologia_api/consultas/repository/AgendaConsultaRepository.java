@@ -1,9 +1,9 @@
 package br.com.unicatolica.odontologia_api.consultas.repository;
 
-import br.com.unicatolica.odontologia_api.consultas.dto.AgendamentoResponseDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.AlunoAgendamentoDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.ConsultaResponseDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.AlunoAgendaDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.DisponibilidadeDTO;
-import br.com.unicatolica.odontologia_api.consultas.dto.FilaAgendamentoDTO;
+import br.com.unicatolica.odontologia_api.consultas.dto.FilaAgendaDTO;
 import br.com.unicatolica.odontologia_api.consultas.dto.NotificacaoConsultaDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,7 +25,7 @@ public class AgendaConsultaRepository {
 
     private final JdbcTemplate jdbc;
 
-    public List<FilaAgendamentoDTO> listarFilaDisponivel() {
+    public List<FilaAgendaDTO> listarFilaDisponivel() {
         return jdbc.query("""
                 SELECT f.id, f.paciente_id, p.nome_completo, f.procedimento_id,
                        pr.nome AS procedimento, pr.especialidade, f.dente, f.classe,
@@ -43,14 +43,14 @@ public class AgendaConsultaRepository {
                            WHEN 'ALTA' THEN 1 WHEN 'PNE' THEN 2
                            WHEN 'MEDIA' THEN 3 ELSE 4 END,
                          f.prioridade_reagendamento DESC, f.data_entrada_fila
-                """, (rs, row) -> new FilaAgendamentoDTO(
+                """, (rs, row) -> new FilaAgendaDTO(
                 rs.getLong("id"), rs.getLong("paciente_id"), rs.getString("nome_completo"),
                 rs.getLong("procedimento_id"), rs.getString("procedimento"),
                 rs.getString("especialidade"), rs.getString("dente"), rs.getString("classe"),
                 rs.getString("status_fila"), rs.getString("origem")));
     }
 
-    public List<AlunoAgendamentoDTO> listarAlunosElegiveis(
+    public List<AlunoAgendaDTO> listarAlunosElegiveis(
             long filaId, LocalDate data, String turno) {
         return jdbc.query("""
                 SELECT DISTINCT u.id AS aluno_id, u.nome AS aluno,
@@ -83,7 +83,7 @@ public class AgendaConsultaRepository {
                         AND c.status_consulta NOT IN ('CANCELADO_SECRETARIA', 'CANCELADO_PACIENTE')
                   )
                 ORDER BY u.nome, t.codigo_turma
-                """, (rs, row) -> new AlunoAgendamentoDTO(
+                """, (rs, row) -> new AlunoAgendaDTO(
                 rs.getLong("aluno_id"), rs.getString("aluno"),
                 rs.getLong("turma_id"), rs.getString("turma")),
                 filaId, data, turno, data, turno);
@@ -119,7 +119,7 @@ public class AgendaConsultaRepository {
                 alunoId, alunoId, consultaIgnorada, consultaIgnorada);
     }
 
-    public List<AgendamentoResponseDTO> listarAgendamentos(
+    public List<ConsultaResponseDTO> listarConsultas(
             LocalDate data, Long alunoId, String status, String busca) {
         StringBuilder sql = new StringBuilder("""
                 SELECT c.id, c.paciente_id, p.nome_completo AS paciente,
@@ -159,11 +159,11 @@ public class AgendaConsultaRepository {
         return jdbc.query(sql.toString(), (rs, row) -> resposta(rs, null), parametros.toArray());
     }
 
-    public AgendamentoResponseDTO buscarAgendamento(long consultaId) {
-        return buscarAgendamento(consultaId, null);
+    public ConsultaResponseDTO buscarConsulta(long consultaId) {
+        return buscarConsulta(consultaId, null);
     }
 
-    public AgendamentoResponseDTO buscarAgendamento(long consultaId, Long notificacaoId) {
+    public ConsultaResponseDTO buscarConsulta(long consultaId, Long notificacaoId) {
         return jdbc.query("""
                 SELECT c.id, c.paciente_id, p.nome_completo AS paciente,
                        c.aluno_id, u.nome AS aluno, c.turma_id, c.fila_espera_id,
@@ -303,14 +303,14 @@ public class AgendaConsultaRepository {
         return Boolean.TRUE.equals(existe);
     }
 
-    private static AgendamentoResponseDTO resposta(ResultSet rs, Long notificacaoId) throws SQLException {
+    private static ConsultaResponseDTO resposta(ResultSet rs, Long notificacaoId) throws SQLException {
         long procedimento = rs.getLong("procedimento_id");
         Long procedimentoId = rs.wasNull() ? null : procedimento;
         long fila = rs.getLong("fila_espera_id");
         Long filaId = rs.wasNull() ? null : fila;
         long origem = rs.getLong("consulta_origem_id");
         Long origemId = rs.wasNull() ? null : origem;
-        return new AgendamentoResponseDTO(
+        return new ConsultaResponseDTO(
                 rs.getLong("id"), rs.getLong("paciente_id"), rs.getString("paciente"),
                 rs.getLong("aluno_id"), rs.getString("aluno"), rs.getLong("turma_id"),
                 filaId, procedimentoId, rs.getString("procedimento"), rs.getString("especialidade"),

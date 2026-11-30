@@ -29,14 +29,15 @@ public class PasswordResetToken {
     @Column(name = "codigo_hash", nullable = false, length = 255)
     private String codigoHash;
 
-    @Column(name = "expira_em", nullable = false, columnDefinition = "timestamptz")
+    @Column(name = "expira_em", nullable = false,
+        columnDefinition = "timestamp with time zone")
     private OffsetDateTime expiraEm;
 
     @Column(nullable = false)
     private Boolean usado = false;
 
     @Column(name = "criado_em", nullable = false, insertable = false, updatable = false,
-            columnDefinition = "timestamptz")
+        columnDefinition = "timestamp with time zone")
     private OffsetDateTime criadoEm;
 
     @Column(name = "tentativas_falhas", nullable = false)
