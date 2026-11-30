@@ -91,6 +91,9 @@
 }
 
 .coordenador-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   min-height: 69px;
   align-items: center;
@@ -147,17 +150,19 @@
   min-height: 36px;
   align-items: center;
   gap: 7px;
-  padding: 7px 10px;
-  border: 0;
-  background: transparent;
-  color: #c5490f;
+  padding: 8px 12px;
+  border: 1px solid #e4e6e8;
+  border-radius: 7px;
+  background: #fff;
+  color: #59636b;
   cursor: pointer;
   font: inherit;
-  font-weight: 650;
+  font-size: 12px;
 }
 
 .coordenador-logout:hover {
   background: #fff0e7;
+  border-color: #efc6af;
 }
 
 .coordenador-logout:disabled {
@@ -332,6 +337,10 @@
 
   .coordenador-user {
     width: 100%;
+  }
+
+  .coordenador-logout {
+    margin-left: auto;
   }
 
   .coordenador-user-details {

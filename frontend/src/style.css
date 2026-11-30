@@ -99,6 +99,17 @@ main {
   flex: 1;
   min-width: 0;
 }
+.shell > main > header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.shell > main > header > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 header {
   height: 78px;
   background: white;
@@ -424,6 +435,13 @@ footer {
   .header-right > span,
   .header-right > b {
     display: none;
+  }
+  .shell > main > header .header-right > b {
+    display: block;
+    max-width: clamp(48px, 16vw, 100px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .content {
     padding: 16px;

@@ -138,6 +138,9 @@ body {
   background: #f6f8fa !important;
 }
 .aplicacao .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   height: 69px;
   min-height: 69px;
   padding: 0 34px;
@@ -149,8 +152,10 @@ body {
   justify-content: space-between;
   gap: 20px;
 }
-.aplicacao .topbar-esquerda { display: flex; align-items: center; gap: 12px; color: #82919d; font-size: 12px; }
+.aplicacao .topbar-esquerda { display: flex; min-width: 0; align-items: center; gap: 12px; color: #82919d; font-size: 12px; }
+.aplicacao .topbar-esquerda > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aplicacao .usuario { display: flex; align-items: center; gap: 14px; color: #758694; font-size: 12px; white-space: nowrap; }
+.aplicacao .usuario .logout { flex: 0 0 auto; }
 .aplicacao .usuario strong { color: #2b3845; font-weight: 700; }
 .aplicacao .avatar {
   width: 30px; height: 30px;
@@ -339,8 +344,10 @@ body {
 }
 @media (max-width: 580px) {
   .aplicacao .topbar { height: 62px; min-height: 62px; padding: 0 15px; }
+  .aplicacao .topbar-esquerda { flex: 1 1 auto; }
   .aplicacao .topbar-esquerda span { font-size: 10px; }
-  .aplicacao .usuario strong { display: none; }
+  .aplicacao .usuario { gap: 8px; }
+  .aplicacao .usuario strong { display: block; max-width: clamp(48px, 18vw, 100px); overflow: hidden; text-overflow: ellipsis; }
   .aplicacao .conteudo { padding: 22px 14px 28px !important; }
   .aplicacao .cabecalho-pagina { align-items: flex-start; }
   .aplicacao .cabecalho-pagina h1 { font-size: 27px !important; }

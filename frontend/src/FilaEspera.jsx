@@ -410,14 +410,6 @@ function FilaEspera({ usuario, onLogout }) {
           <p>Semestre letivo 2026.2</p>
           <p>Ajuda e orientações</p>
 
-          <button
-            onClick={() =>
-              onLogout ? onLogout() : mostrarAviso("Não foi possível sair. Faça o login novamente.")
-            }
-          >
-            <LogOut size={13} />
-            Sair da conta
-          </button>
         </div>
       </aside>
 
@@ -458,6 +450,17 @@ function FilaEspera({ usuario, onLogout }) {
             <span className="avatar">{usuario?.nome?.charAt(0)?.toUpperCase() || "S"}</span>
 
             <strong>{usuario?.nome || "Secretaria"}</strong>
+
+            <button
+              type="button"
+              className="logout"
+              onClick={() =>
+                onLogout ? onLogout() : mostrarAviso("Não foi possível sair. Faça o login novamente.")
+              }
+            >
+              <LogOut size={15} />
+              Sair
+            </button>
           </div>
         </header>
 
