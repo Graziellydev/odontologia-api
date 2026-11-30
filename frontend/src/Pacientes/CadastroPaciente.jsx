@@ -133,7 +133,7 @@ function CadastroPaciente({ nomeUsuario, onLogout, integrado = false }) {
             ÁREA DA SECRETARIA
           </span>
 
-          <h2>Cadastro de pacientes</h2>
+          <h1>Cadastro de pacientes</h1>
 
           <p>
             Preencha os dados para registrar um novo paciente

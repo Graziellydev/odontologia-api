@@ -1,0 +1,135 @@
+.profile-layout {
+  --profile-sidebar-width: 226px;
+  --profile-ink: #263746;
+  --profile-muted: #788794;
+  --profile-accent: #c5490f;
+  --profile-accent-soft: #fff0e7;
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: #f5f7f9;
+  color: var(--profile-ink);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.profile-layout .profile-sidebar {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  display: flex;
+  flex: 0 0 var(--profile-sidebar-width);
+  flex-direction: column;
+  width: var(--profile-sidebar-width);
+  height: 100vh;
+  min-height: 0;
+  padding: 24px 16px 18px;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid #e7edf2;
+}
+
+.profile-brand { display: flex; flex-direction: column; gap: 2px; padding: 0 10px 25px; }
+.profile-brand strong { color: #bf410b; font-size: 22px; font-weight: 800; letter-spacing: -1px; line-height: 1.12; }
+.profile-brand span { color: var(--profile-muted); font-size: 11px; font-weight: 500; }
+.profile-navigation { display: flex; flex-direction: column; gap: 22px; }
+.profile-nav-section { display: flex; flex-direction: column; gap: 4px; }
+.profile-nav-caption { margin: 0 10px 7px; color: #8995a3; font-size: 10px; font-weight: 700; letter-spacing: .09em; }
+.profile-layout .profile-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #697985;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+}
+.profile-layout .profile-nav-item svg { flex: 0 0 17px; color: #697985; }
+.profile-layout .profile-nav-item:hover { background: #f7f8fa; color: #314252; }
+.profile-layout .profile-nav-item.is-active { background: var(--profile-accent-soft); color: var(--profile-accent); font-weight: 700; }
+.profile-layout .profile-nav-item.is-active svg { color: var(--profile-accent); }
+.profile-sidebar-info { margin-top: auto; padding: 14px 12px; border: 1px solid #e8eef2; border-radius: 10px; background: #f8fafb; }
+.profile-sidebar-info strong { font-size: 12px; }
+.profile-sidebar-info p { margin: 5px 0 0; color: var(--profile-muted); font-size: 11px; line-height: 1.5; }
+.profile-sidebar-footer { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding: 18px 10px 0; color: #718092; font-size: 11px; }
+.profile-sidebar-info + .profile-sidebar-footer { margin-top: 12px; }
+.profile-sidebar-footer strong { color: #425466; font-size: 11px; }
+.profile-sidebar-backdrop, .profile-menu-toggle { display: none; }
+
+.profile-layout > .profile-main,
+.profile-layout > .coordenador-main {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: calc(100% - var(--profile-sidebar-width));
+  min-width: 0;
+  margin: 0;
+}
+.profile-layout .profile-topbar {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 69px;
+  padding: 0 28px;
+  border-bottom: 1px solid #e7edf2;
+  background: rgba(255,255,255,.97);
+  backdrop-filter: blur(8px);
+}
+.profile-topbar-leading, .profile-topbar-actions, .profile-user { display: flex; align-items: center; }
+.profile-topbar-leading { min-width: 0; gap: 12px; }
+.profile-breadcrumb { overflow: hidden; color: #82919d; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.profile-topbar-actions { flex: 0 0 auto; gap: 16px; }
+.profile-notification-icon { color: #758694; }
+.profile-current-date { color: #758694; font-size: 12px; white-space: nowrap; }
+.profile-user { min-width: 0; gap: 9px; }
+.profile-avatar { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #ffede3; color: #cf551d; font-size: 13px; font-weight: 800; }
+.profile-user strong { max-width: 190px; overflow: hidden; color: #2b3845; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.profile-layout .profile-logout { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 11px; border: 1px solid #dbe3e9; border-radius: 7px; background: #fff; color: #47586a; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.profile-layout .profile-logout:hover:not(:disabled) { border-color: #efc6af; background: #fff0e7; }
+.profile-layout .profile-logout:disabled { opacity: .65; cursor: wait; }
+
+@media (max-width: 1100px) {
+  .profile-layout { --profile-sidebar-width: 210px; }
+  .profile-layout .profile-topbar { padding: 0 20px; }
+  .profile-topbar-actions { gap: 12px; }
+  .profile-user strong { max-width: 130px; }
+}
+@media (max-width: 850px) {
+  .profile-layout { --profile-sidebar-width: 0px; }
+  .profile-layout .profile-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 250px; height: 100dvh; transform: translateX(-105%); transition: transform .2s ease; box-shadow: 12px 0 28px rgba(16,38,56,.14); }
+  .profile-layout .profile-sidebar.is-open { transform: translateX(0); }
+  .profile-sidebar-backdrop { position: fixed; inset: 0; z-index: 55; display: block; border: 0; background: rgba(17,31,45,.36); }
+  .profile-layout > .profile-main, .profile-layout > .coordenador-main { width: 100%; }
+  .profile-layout .profile-topbar { min-height: 69px; padding: 0 18px; }
+  .profile-menu-toggle { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border: 1px solid #e1e8ed; border-radius: 7px; background: #fff; color: #52616e; cursor: pointer; }
+  .profile-current-date { display: none; }
+}
+@media (max-width: 580px) {
+  .profile-layout .profile-topbar { min-height: 62px; gap: 8px; padding: 8px 12px; }
+  .profile-topbar-leading { gap: 8px; }
+  .profile-breadcrumb { font-size: 12px; }
+  .profile-topbar-actions { gap: 8px; }
+  .profile-user { gap: 6px; }
+  .profile-user strong { max-width: 96px; font-size: 11px; }
+  .profile-layout .profile-logout { min-height: 32px; gap: 5px; padding: 0 8px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .profile-layout .profile-topbar { align-items: flex-start; flex-direction: column; padding: 8px 10px; }
+  .profile-topbar-leading, .profile-topbar-actions { width: 100%; }
+  .profile-topbar-actions { justify-content: flex-end; }
+  .profile-breadcrumb { flex: 1; }
+}

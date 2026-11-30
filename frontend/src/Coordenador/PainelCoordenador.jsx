@@ -1,11 +1,13 @@
-import { LogOut, RefreshCw } from 'lucide-react';
+import { LayoutDashboard, GraduationCap, Star, RefreshCw } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   buscarMetricasCoordenador,
   buscarSemestresCoordenador,
 } from '../services/metricasCoordenadorService.js';
 import DesempenhoHistoricoAcademico from './DesempenhoHistoricoAcademico.jsx';
+import { ProfileSidebar, ProfileTopbar } from '../components/ProfileNavigation.jsx';
 import './PainelCoordenador.css';
+import '../components/ProfileNavigation.css';
 import RelatorioSatisfacao from './RelatorioSatisfacao.jsx';
 
 const numeroBR = new Intl.NumberFormat('pt-BR');
@@ -100,6 +102,7 @@ function GraficoBarras({ titulo, itens, campoRotulo, cor }) {
 
 function PainelCoordenador({ usuario, onLogout }) {
   const [paginaAtual, setPaginaAtual] = useState('metricas');
+  const [menuAberto, setMenuAberto] = useState(false);
   const [semestres, setSemestres] = useState([]);
   const [semestreSelecionado, setSemestreSelecionado] = useState(null);
   const [metricas, setMetricas] = useState(null);
@@ -118,14 +121,6 @@ function PainelCoordenador({ usuario, onLogout }) {
   const sequenciaRequisicao = useRef(0);
   const requisicaoPendente = useRef(false);
   const metricasValidasAnteriores = useRef(null);
-
-  const iniciais = (usuario?.nome || 'Coordenador')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0])
-    .join('')
-    .toUpperCase();
 
   useEffect(() => {
     let ativo = true;
@@ -289,64 +284,35 @@ function PainelCoordenador({ usuario, onLogout }) {
   const periodoDosDados = metricas?.semestre || 'Todos os períodos';
   const periodoSolicitado = filtroAtual || 'Todos os períodos';
 
-  return (
-    <div className="coordenador-app">
-      <aside className="coordenador-sidebar">
-        <div className="coordenador-brand">
-          <strong>UniCatólica</strong>
-          <span>Clínica odontológica</span>
-        </div>
-        <nav className="coordenador-navigation" aria-label="Navegação da coordenação">
-          <p className="coordenador-nav-caption">COORDENAÇÃO</p>
-          <button
-            type="button"
-            className={`coordenador-nav-button${paginaAtual === 'metricas' ? ' coordenador-nav-item' : ''}`}
-            aria-current={paginaAtual === 'metricas' ? 'page' : undefined}
-            onClick={() => setPaginaAtual('metricas')}
-          >
-            Painel de métricas
-          </button>
-          <button
-            type="button"
-            className={`coordenador-nav-button${paginaAtual === 'desempenho' ? ' coordenador-nav-item' : ''}`}
-            aria-current={paginaAtual === 'desempenho' ? 'page' : undefined}
-            onClick={() => setPaginaAtual('desempenho')}
-          >
-            Desempenho acadêmico
-          </button>
-          <button
-            type="button"
-            className={`coordenador-nav-button${paginaAtual === 'satisfacao' ? ' coordenador-nav-item' : ''}`}
-            aria-current={paginaAtual === 'satisfacao' ? 'page' : undefined}
-            onClick={() => setPaginaAtual('satisfacao')}
-          >
-            Avaliações de satisfação
-          </button>
-        </nav>
+  const paginas = {
+    metricas: 'Painel de métricas',
+    desempenho: 'Desempenho acadêmico',
+    satisfacao: 'Avaliações de satisfação',
+  };
 
-        <div className="coordenador-sidebar-footer">Uso acadêmico</div>
-      </aside>
+  return (
+    <div className="coordenador-app profile-layout">
+      <ProfileSidebar
+        label="da coordenação"
+        activeKey={paginaAtual}
+        isOpen={menuAberto}
+        onClose={() => setMenuAberto(false)}
+        onSelect={setPaginaAtual}
+        sections={[{ label: 'COORDENAÇÃO', items: [
+          { key: 'metricas', label: paginas.metricas, icon: LayoutDashboard },
+          { key: 'desempenho', label: paginas.desempenho, icon: GraduationCap },
+          { key: 'satisfacao', label: paginas.satisfacao, icon: Star },
+        ] }]}
+      />
 
       <main className="coordenador-main">
-        <header className="coordenador-header">
-          <span>Clínica acadêmica / Coordenação</span>
-          <div className="coordenador-user">
-            <span className="coordenador-avatar" aria-hidden="true">{iniciais}</span>
-            <div className="coordenador-user-details">
-              <strong>{usuario?.nome}</strong>
-              <span>Coordenador</span>
-            </div>
-            <button
-              type="button"
-              className="coordenador-logout"
-              onClick={encerrarSessao}
-              disabled={saindo}
-            >
-              <LogOut size={15} aria-hidden="true" />
-              {saindo ? 'Saindo...' : 'Sair'}
-            </button>
-          </div>
-        </header>
+        <ProfileTopbar
+          breadcrumb={`Clínica acadêmica / Coordenação / ${paginas[paginaAtual]}`}
+          userName={usuario?.nome}
+          onLogout={encerrarSessao}
+          logoutPending={saindo}
+          onMenuToggle={() => setMenuAberto(true)}
+        />
 
         <div className="coordenador-content">
           {erroLogout && (

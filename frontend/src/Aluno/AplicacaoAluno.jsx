@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, ClipboardList, CheckCircle2, Info, LogOut, Send, RefreshCcw, LayoutDashboard, ClipboardCheck, UsersRound } from 'lucide-react';
+import { BookOpen, ClipboardList, CheckCircle2, Info, Send, RefreshCcw, LayoutDashboard, ClipboardCheck, UsersRound } from 'lucide-react';
 import { api } from '../api.js';
 import '../style.css';
+import '../components/ProfileNavigation.css';
+import { ProfileSidebar, ProfileTopbar } from '../components/ProfileNavigation.jsx';
 import PainelAluno from '../PainelAluno/PainelAluno.jsx';
 import PacientesDoTurno from '../PainelAluno/PacientesDoTurno.jsx';
 import ProntuarioDigital from '../PainelAluno/ProntuarioDigital.jsx';
@@ -34,6 +36,7 @@ const dataBR = (valor) => {
 
 function AplicacaoAluno({ usuario, aoSair }) {
   const [aba, setAba] = useState('metas');
+  const [menuAberto, setMenuAberto] = useState(false);
   const [form, setForm] = useState(novoFormulario);
   const [turmas, setTurmas] = useState([]);
   const [procedimentos, setProcedimentos] = useState([]);
@@ -132,25 +135,38 @@ function AplicacaoAluno({ usuario, aoSair }) {
     return encontrado?.nome || `Procedimento ${id}`;
   };
 
-  return <div className="shell">
-    <aside>
-      <div className="brand">UniCatólica<small>Clínica odontológica</small></div>
-      <div className="nav-caption">ÁREA DO ALUNO</div>
-      <nav>
-        <button className={aba === 'metas' ? 'active' : ''} onClick={() => setAba('metas')}><LayoutDashboard/> Painel de metas</button>
-        <button className={aba === 'pacientes-turno' ? 'active' : ''} onClick={() => setAba('pacientes-turno')}><UsersRound/> Pacientes do turno</button>
-        <button className={aba === 'solicitar' ? 'active' : ''} onClick={() => setAba('solicitar')}><BookOpen/> Solicitar paciente</button>
-        <button className={aba === 'historico' ? 'active' : ''} onClick={() => { setAba('historico'); atualizarSolicitacoes(); }}><ClipboardList/> Minhas requisições</button>
-        <button className={aba === 'encerrar' ? 'active' : ''} onClick={() => setAba('encerrar')}><ClipboardCheck/> Encerrar atendimento</button>
-      </nav>
-      <div className="side-card"><b>Solicitação de paciente</b><p>Informe a necessidade clínica. A secretaria avaliará o pedido e cuidará da vinculação.</p></div>
-      <div className="side-bottom">UniCatólica<br/>Uso acadêmico</div>
-    </aside>
-    <main>
-      <header>
-        <span>Clínica acadêmica / Aluno</span>
-        <div className="header-right"><div className="avatar">{usuario.nome?.slice(0, 2).toUpperCase() || 'AL'}</div><b>{usuario.nome}</b><button className="logout" onClick={aoSair}><LogOut size={15}/> Sair</button></div>
-      </header>
+  const paginas = {
+    metas: 'Painel de metas',
+    'pacientes-turno': 'Pacientes do turno',
+    solicitar: 'Solicitar paciente',
+    historico: 'Minhas requisições',
+    encerrar: 'Encerrar atendimento',
+  };
+  const breadcrumb = consultaProntuario
+    ? 'Clínica acadêmica / Aluno / Pacientes do turno / Prontuário digital'
+    : `Clínica acadêmica / Aluno / ${paginas[aba]}`;
+
+  return <div className="shell profile-layout">
+    <ProfileSidebar
+      label="do aluno"
+      activeKey={aba}
+      isOpen={menuAberto}
+      onClose={() => setMenuAberto(false)}
+      onSelect={(key) => {
+        setAba(key);
+        if (key === 'historico') atualizarSolicitacoes();
+      }}
+      sections={[{ label: 'ÁREA DO ALUNO', items: [
+        { key: 'metas', label: 'Painel de metas', icon: LayoutDashboard },
+        { key: 'pacientes-turno', label: 'Pacientes do turno', icon: UsersRound },
+        { key: 'solicitar', label: 'Solicitar paciente', icon: BookOpen },
+        { key: 'historico', label: 'Minhas requisições', icon: ClipboardList },
+        { key: 'encerrar', label: 'Encerrar atendimento', icon: ClipboardCheck },
+      ] }]}
+      info={{ title: 'Solicitação de paciente', description: 'Informe a necessidade clínica. A secretaria avaliará o pedido e cuidará da vinculação.' }}
+    />
+    <main className="profile-main">
+      <ProfileTopbar breadcrumb={breadcrumb} userName={usuario?.nome} onLogout={aoSair} onMenuToggle={() => setMenuAberto(true)} />
       <div className="content">
         {consultaProntuario ? <ProntuarioDigital
           consulta={consultaProntuario}
