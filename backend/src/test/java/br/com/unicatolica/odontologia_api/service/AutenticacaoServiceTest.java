@@ -53,8 +53,18 @@ class AutenticacaoServiceTest {
     @Test void atualizaSenhaLegadaParaBcryptNoLoginValido() {
         Usuario usuario = usuario("Senha-legada-sintetica");
         when(usuarios.findByEmailIgnoreCase("secretaria@teste.invalid")).thenReturn(Optional.of(usuario));
-
-        service.autenticar(login("Senha-legada-sintetica"));
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(AutenticacaoService.class);
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            service.autenticar(login("Senha-legada-sintetica"));
+            assertTrue(appender.list.stream().anyMatch(event -> event.getFormattedMessage().contains("legacy_password_converted userId=42")));
+            assertTrue(appender.list.stream().noneMatch(event -> event.getFormattedMessage().contains("Senha-legada-sintetica")));
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
 
         assertTrue(usuario.getSenhaHash().startsWith("$2"));
         assertTrue(encoder.matches("Senha-legada-sintetica", usuario.getSenhaHash()));

@@ -45,11 +45,16 @@ public class AutenticacaoService {
         }
         boolean ativo = Boolean.TRUE.equals(usuario.getAtivo());
         boolean perfil = perfilPermitido(usuario);
+        String hashAnterior = usuario.getSenhaHash();
         boolean senha = senhaValidaEAtualizarSeLegada(usuario, dto.getSenha());
         if (!ativo || !perfil || !senha) {
             log.warn("login_rejected reason=validation_failed userId={} perfil={} ativo={} passwordMatch={}",
                     usuario.getId(), usuario.getPerfil(), ativo, senha);
             throw credenciaisInvalidas();
+        }
+
+        if (hashAnterior != null && !hashAnterior.equals(usuario.getSenhaHash())) {
+            log.info("legacy_password_converted userId={}", usuario.getId());
         }
 
         return new LoginResponseDTO(

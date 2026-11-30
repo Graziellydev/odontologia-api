@@ -89,7 +89,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/pacientes/**").hasAuthority("SECRETARIA")
 
                                                 .requestMatchers(HttpMethod.GET, "/api/prontuarios/paciente/**")
-                                                .hasAnyAuthority("ALUNO", "COORDENADOR")
+                                                .hasAuthority("ALUNO")
                                                 .requestMatchers(HttpMethod.POST, "/api/prontuarios")
                                                 .hasAuthority("ALUNO")
                                                 .requestMatchers(HttpMethod.POST, "/api/prontuarios/*/adendos")

@@ -7,6 +7,8 @@ import br.com.unicatolica.odontologia_api.consultas.entity.StatusConsulta;
 import br.com.unicatolica.odontologia_api.consultas.entity.Vaga;
 import br.com.unicatolica.odontologia_api.consultas.repository.ConsultaRepository;
 import br.com.unicatolica.odontologia_api.consultas.repository.VagaRepository;
+import br.com.unicatolica.odontologia_api.filaespera.entity.FilaEspera;
+import br.com.unicatolica.odontologia_api.filaespera.repository.FilaEsperaRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import org.junit.jupiter.api.Test;
@@ -39,6 +41,9 @@ class ConsultaFaltaServiceTest {
     private VagaRepository vagas;
 
     @Mock
+    private FilaEsperaRepository fila;
+
+    @Mock
     private EntityManager entityManager;
 
     @Mock
@@ -51,6 +56,9 @@ class ConsultaFaltaServiceTest {
     void registraFaltaDePacienteEArmazenaJustificativaNormalizada() {
         Consulta consulta = consulta(StatusConsulta.AGENDADO);
         when(consultas.buscarPorIdParaAtualizacao(consulta.getId())).thenReturn(Optional.of(consulta));
+        var entrada = new FilaEspera();
+        entrada.setStatusFila("ALOCADO");
+        when(fila.buscarPorIdParaAtualizacao(70L)).thenReturn(Optional.of(entrada));
         when(entityManager.createNativeQuery("SELECT set_config('app.origem', 'SECRETARIA', true)"))
                 .thenReturn(query);
 
@@ -62,6 +70,8 @@ class ConsultaFaltaServiceTest {
         assertEquals(StatusConsulta.FALTOU_PACIENTE, consulta.getStatusConsulta());
         assertTrue(consulta.getFaltaJustificada());
         assertEquals("Problema com transporte", consulta.getJustificativaFalta());
+        assertTrue(entrada.getPrioridadeReagendamento());
+        assertEquals("AGUARDANDO", entrada.getStatusFila());
         verify(consultas).save(consulta);
         verify(query).getSingleResult();
     }
@@ -95,6 +105,8 @@ class ConsultaFaltaServiceTest {
     @Test
     void criaNovaConsultaVinculadaSemAlterarConsultaOriginal() {
         Consulta origem = consulta(StatusConsulta.FALTOU_ALUNO);
+        var entrada = new FilaEspera();
+        when(fila.buscarPorIdParaAtualizacao(70L)).thenReturn(Optional.of(entrada));
         Vaga vaga = new Vaga();
         vaga.setId(88L);
         vaga.setBloqueada(false);
@@ -115,6 +127,7 @@ class ConsultaFaltaServiceTest {
         verify(consultas).saveAndFlush(captor.capture());
         Consulta criada = captor.getValue();
         assertEquals(99L, novaConsultaId);
+        assertEquals("ALOCADO", entrada.getStatusFila());
         assertEquals(origem.getId(), criada.getConsultaOrigemId());
         assertEquals(88L, criada.getVagaId());
         assertEquals(StatusConsulta.AGENDADO, criada.getStatusConsulta());

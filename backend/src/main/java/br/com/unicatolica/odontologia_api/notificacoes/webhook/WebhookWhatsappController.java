@@ -31,8 +31,7 @@ public class WebhookWhatsappController {
 
     private void validarToken(String recebido) {
         String configurado=environment.getProperty("app.whatsapp.webhook-token","");
-        if(configurado==null || configurado.isBlank()) return;
-        if(recebido==null || !MessageDigest.isEqual(
+        if(configurado==null || configurado.isBlank() || recebido==null || recebido.isBlank() || !MessageDigest.isEqual(
                 configurado.getBytes(StandardCharsets.UTF_8),recebido.getBytes(StandardCharsets.UTF_8)))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Webhook nao autorizado.");
     }
