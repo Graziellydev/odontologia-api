@@ -200,7 +200,6 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
             <header className="vg-card-cabecalho">
               <div><h2 id="vg-disponibilidade-titulo">Disponibilidade por turno</h2><p>Vagas cadastradas para hoje</p></div>
             </header>
-            {erros.grade && <p className="vg-erro" role="alert">Disponibilidade: {erros.grade}</p>}
             {!erros.grade && dados.grade && totalPorTurno.every((item) => item.total > 0 && item.valido) && <div className="vg-turnos">
               {totalPorTurno.map((item) => <div className="vg-turno" key={item.id}>
                 <div className="vg-turno-label"><strong>{item.nome}</strong><span>{item.ocupadas} ocupadas · {item.livres} livres · {item.total} vagas</span></div>
