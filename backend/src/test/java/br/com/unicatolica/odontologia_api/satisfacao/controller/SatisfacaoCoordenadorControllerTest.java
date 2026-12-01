@@ -57,6 +57,8 @@ class SatisfacaoCoordenadorControllerTest {
 
     @MockitoBean
     private PasswordRecoveryRateLimiter rateLimiter;
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private br.com.unicatolica.odontologia_api.security.LoginRateLimiter loginRateLimiter;
 
     @Test
     void deveRetornar401SemAutenticacao() throws Exception {

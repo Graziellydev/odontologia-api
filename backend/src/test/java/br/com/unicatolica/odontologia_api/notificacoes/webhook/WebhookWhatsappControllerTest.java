@@ -8,8 +8,36 @@ import org.springframework.web.server.ResponseStatusException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.http.MediaType;
 
 class WebhookWhatsappControllerTest {
+    @Test
+    void requisicoesHttpExigemTokenValido() throws Exception {
+        var service = mock(WebhookWhatsappService.class);
+        var env = new MockEnvironment().withProperty("app.whatsapp.webhook-token", "secret-value");
+        var mvc = MockMvcBuilders.standaloneSetup(new WebhookWhatsappController(service, env)).build();
+        String json = "{\"telefone\":\"11999999999\",\"mensagem\":\"1\"}";
+        mvc.perform(post("/api/webhooks/whatsapp").contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/webhooks/whatsapp").header("X-Webhook-Token", "errado")
+                .contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(service);
+        when(service.processar("11999999999", "1")).thenReturn(new RespostaWebhookDTO("CONFIRMADA"));
+        mvc.perform(post("/api/webhooks/whatsapp").header("X-Webhook-Token", "secret-value")
+                .contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isOk());
+    }
+    @Test
+    void tokenNaoConfiguradoFalhaFechado() {
+        WebhookWhatsappService service = mock(WebhookWhatsappService.class);
+        WebhookWhatsappController controller = new WebhookWhatsappController(service, new MockEnvironment());
+        assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(ResponseStatusException.class,
+                () -> controller.receber("qualquer", new ReceberWebhookDTO("11999999999", "1"))).getStatusCode());
+        verifyNoInteractions(service);
+    }
+
     @Test
     void tokenConfiguradoEhObrigatorioEValidado() {
         WebhookWhatsappService service = mock(WebhookWhatsappService.class);

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.Period;
 import java.util.List;
 import java.util.Map;
 
@@ -96,18 +97,19 @@ public class ProntuarioQueryRepository {
 
     public ProntuarioHistoricoResponse.PacienteResumo buscarPaciente(long pacienteId) {
         List<ProntuarioHistoricoResponse.PacienteResumo> rows = jdbc.query("""
-                SELECT id, nome_completo, numero_prontuario,
-                       EXTRACT(YEAR FROM age(CURRENT_DATE, data_nascimento))::int AS idade
+                SELECT id, nome_completo, numero_prontuario, data_nascimento,
+                       CURRENT_DATE AS data_atual
                 FROM pacientes WHERE id = ?
                 """, (rs, row) -> new ProntuarioHistoricoResponse.PacienteResumo(
                 rs.getLong("id"), rs.getString("nome_completo"), rs.getString("numero_prontuario"),
-                rs.getInt("idade")), pacienteId);
+                Period.between(rs.getObject("data_nascimento", LocalDate.class),
+                        rs.getObject("data_atual", LocalDate.class)).getYears()), pacienteId);
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
     public ProntuarioHistoricoResponse.AnamneseResumo buscarAnamneseMaisRecente(long pacienteId) {
         List<ProntuarioHistoricoResponse.AnamneseResumo> rows = jdbc.query("""
-                SELECT queixa_principal, historia_queixa, respostas_questionario::text AS respostas,
+                SELECT queixa_principal, historia_queixa, CAST(respostas_questionario AS VARCHAR) AS respostas,
                        pressao_arterial, pulso_bpm, temperatura_c, frequencia_respiratoria,
                        medo_dentista_escala, frequencia_escovacao, usa_fio_dental,
                        usa_enxaguante, limpa_lingua

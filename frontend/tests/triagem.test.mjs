@@ -19,8 +19,10 @@ let naoEncontrado = false;
 let catalogoEstado = 'pronto';
 let buscaPendente = null;
 let falharCadastro = false;
+let filaDados = [];
 axios.defaults.adapter = async (config) => {
   let data = [];
+  if (config.url === '/fila-espera' && config.method === 'get') data = filaDados;
   if (config.url === '/fila-espera/catalogo-procedimentos') {
     if (catalogoEstado === 'erro') throw new Error('indisponível');
     data = catalogoEstado === 'vazio' ? [] : [{ id: 2, nome: 'Restauração', especialidade: 'Dentística' }];
@@ -41,8 +43,19 @@ axios.defaults.adapter = async (config) => {
 const { default: FilaEspera } = await vite.ssrLoadModule('/src/FilaEspera.jsx');
 const { default: CadastroPaciente } = await vite.ssrLoadModule('/src/Pacientes/CadastroPaciente.jsx');
 const { default: Toast } = await vite.ssrLoadModule('/src/Toast.jsx');
-afterEach(() => cleanup());
+afterEach(() => { cleanup(); filaDados = []; });
 after(async () => { await vite.close(); dom.window.close(); });
+
+test('preserva a ordem prioritária da fila retornada pela API', async () => {
+  filaDados = [
+    { id: 1, pacienteNome: 'Prioritario', nivelUrgencia: 'MEDIA', diasEspera: 1, prioridadeReagendamento: true, statusFila: 'AGUARDANDO' },
+    { id: 2, pacienteNome: 'Mais antigo', nivelUrgencia: 'MEDIA', diasEspera: 30, prioridadeReagendamento: false, statusFila: 'AGUARDANDO' },
+  ];
+  render(React.createElement(FilaEspera, { usuario: { perfil: 'SECRETARIA' } }));
+  await screen.findByText('Prioritario');
+  const rows = Array.from(document.querySelectorAll('tbody tr')).map(row => row.textContent);
+  assert.ok(rows.findIndex(row => row.includes('Prioritario')) < rows.findIndex(row => row.includes('Mais antigo')));
+});
 
 for (const tipo of ['cpf', 'prontuario']) {
   test(`busca por ${tipo}, seleciona procedimento e envia IDs numéricos`, async () => {

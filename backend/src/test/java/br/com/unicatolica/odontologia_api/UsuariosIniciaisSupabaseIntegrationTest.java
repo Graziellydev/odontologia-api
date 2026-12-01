@@ -3,18 +3,16 @@ package br.com.unicatolica.odontologia_api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 
-/** Valida a carga inicial, as senhas e a reaplicação idempotente no Supabase de teste. */
+/** Valida somente por leitura a carga inicial e as senhas no Supabase de teste. */
 @SpringBootTest
 @ActiveProfiles("supabase-test")
 @EnabledIfEnvironmentVariable(named = "SUPABASE_TEST_JDBC_URL", matches = "jdbc:postgresql:.*")
@@ -39,7 +37,7 @@ class UsuariosIniciaisSupabaseIntegrationTest {
     @Autowired private PasswordEncoder passwordEncoder;
 
     @Test
-    void migrationPersisteAsTrezeContasComSenhasValidasEPermaneceIdempotente() throws Exception {
+    void migrationPersisteAsTrezeContasComSenhasValidas() {
         List<ContaPersistida> antes = carregarContas();
         assertEquals(13, antes.size());
         assertEquals(2, antes.stream().filter(conta -> conta.perfil().equals("SECRETARIA")).count());
@@ -57,12 +55,6 @@ class UsuariosIniciaisSupabaseIntegrationTest {
             assertTrue(passwordEncoder.matches(esperada.senha(), persistida.senhaHash()));
         }
 
-        String migration = new String(
-                new ClassPathResource("db/migration/V19__seed_usuarios_iniciais.sql")
-                        .getInputStream().readAllBytes(),
-                StandardCharsets.UTF_8);
-        jdbc.execute(migration);
-        assertEquals(antes, carregarContas(), "A reaplicação não deve duplicar nem sobrescrever as contas");
     }
 
     private List<ContaPersistida> carregarContas() {

@@ -21,12 +21,6 @@ import {
 
 import { listarFilaEspera, adicionarEntradaFila, alocarPaciente, buscarPacienteTriagem, listarProcedimentosTriagem } from "./service/FilaEsperaService";
 
-const prioridade = {
-  Alta: 3,
-  Média: 2,
-  Baixa: 1
-};
-
 function criarFormularioVazio() {
   return {
     pacienteId: "",
@@ -182,14 +176,6 @@ function FilaEspera({ usuario, onLogout }) {
             paciente.procedimento === procedimento) &&
           (!urgencia || paciente.urgencia === urgencia)
         );
-      })
-      .sort((a, b) => {
-        const diferenca =
-          (prioridade[b.urgencia] ?? 0) - (prioridade[a.urgencia] ?? 0);
-
-        if (diferenca !== 0) return diferenca;
-
-        return b.espera - a.espera;
       });
   }, [pacientes, busca, demanda, procedimento, urgencia]);
 
@@ -225,6 +211,7 @@ function FilaEspera({ usuario, onLogout }) {
   }
 
   useEffect(() => {
+    if (telaAtiva !== "fila") return;
     let ativo = true;
     async function carregarFila() {
       setCarregando(true);
@@ -245,7 +232,7 @@ function FilaEspera({ usuario, onLogout }) {
     }
     carregarFila();
     return () => { ativo = false; };
-  }, []);
+  }, [telaAtiva]);
 
   function mensagemFalhaGravacao(erro) {
     const status = erro?.response?.status;

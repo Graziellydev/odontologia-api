@@ -108,6 +108,14 @@ class SecurityAuditIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void secretariaECoordenadorNaoLeemProntuarioIndividual() throws Exception {
+        mockMvc.perform(get("/api/prontuarios/paciente/123").session(sessao("SECRETARIA")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/prontuarios/paciente/123").session(sessao("COORDENADOR")))
+                .andExpect(status().isForbidden());
+    }
+
     private MockHttpSession sessao(String perfil) {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(

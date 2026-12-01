@@ -1,5 +1,9 @@
 # Relatorio de testes e auditoria de seguranca
 
+> Atualização de 30/11/2026: CSRF está habilitado e o identificador de sessão é renovado no login. As pendências históricas sobre CSRF abaixo descrevem o estado da auditoria original. O cookie de sessão está configurado com HttpOnly e SameSite=Lax; em produção sob HTTPS, definir `SESSION_COOKIE_SECURE=true` e configurar o proxy reverso corretamente. A validação de checksums do Flyway está habilitada.
+
+> Credenciais históricas: não há evidência documental de rotação. A confirmação e, se necessário, rotação da senha do banco e dos tokens expostos permanecem pendências operacionais; não registrar valores em relatórios. Em 30/11/2026, o `.env` permaneceu com hash inalterado durante a verificação e não havia alterações nas migrations rastreadas.
+
 **Data:** 14/11/2026  
 **Escopo:** testes locais da API, verificacao de seguranca e build do frontend.
 

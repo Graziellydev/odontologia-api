@@ -6,6 +6,7 @@ import br.com.unicatolica.odontologia_api.dto.EsqueciSenhaRequest;
 import br.com.unicatolica.odontologia_api.dto.MensagemAuthResponse;
 import br.com.unicatolica.odontologia_api.dto.RedefinirSenhaRequest;
 import br.com.unicatolica.odontologia_api.security.PasswordRecoveryRateLimiter;
+import br.com.unicatolica.odontologia_api.security.LoginRateLimiter;
 import br.com.unicatolica.odontologia_api.service.PasswordRecoveryService;
 import br.com.unicatolica.odontologia_api.service.AutenticacaoService;
 
@@ -38,15 +39,18 @@ public class AutenticacaoController {
     private final AutenticacaoService autenticacaoService;
     private final PasswordRecoveryService passwordRecoveryService;
     private final PasswordRecoveryRateLimiter rateLimiter;
+    private final LoginRateLimiter loginRateLimiter;
     private final UsuarioRepository usuarioRepository;
 
     public AutenticacaoController(AutenticacaoService autenticacaoService,
                                   PasswordRecoveryService passwordRecoveryService,
                                   PasswordRecoveryRateLimiter rateLimiter,
+                                  LoginRateLimiter loginRateLimiter,
                                   UsuarioRepository usuarioRepository) {
         this.autenticacaoService = autenticacaoService;
         this.passwordRecoveryService = passwordRecoveryService;
         this.rateLimiter = rateLimiter;
+        this.loginRateLimiter = loginRateLimiter;
         this.usuarioRepository = usuarioRepository;
     }
 
@@ -66,7 +70,10 @@ public class AutenticacaoController {
             HttpServletResponse response) {
 
         try {
-            LoginResponseDTO resposta = autenticacaoService.autenticar(dto);
+            String identificador = dto.getIdentificador() == null || dto.getIdentificador().isBlank()
+                    ? dto.getEmail() : dto.getIdentificador();
+            LoginResponseDTO resposta = loginRateLimiter.autenticar(request.getRemoteAddr(), identificador,
+                    () -> autenticacaoService.autenticar(dto));
 
             var autoridade = new SimpleGrantedAuthority(
                     resposta.getPerfil().name());
@@ -91,6 +98,8 @@ public class AutenticacaoController {
 
             return ResponseEntity.ok(resposta);
 
+        } catch (LoginRateLimiter.LimitExceededException e) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body("Muitas tentativas. Aguarde e tente novamente.");
         } catch (BadCredentialsException e) {
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)

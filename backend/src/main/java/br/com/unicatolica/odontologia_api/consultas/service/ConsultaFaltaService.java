@@ -8,6 +8,7 @@ import br.com.unicatolica.odontologia_api.consultas.entity.StatusConsulta;
 import br.com.unicatolica.odontologia_api.consultas.entity.Vaga;
 import br.com.unicatolica.odontologia_api.consultas.repository.ConsultaRepository;
 import br.com.unicatolica.odontologia_api.consultas.repository.VagaRepository;
+import br.com.unicatolica.odontologia_api.filaespera.repository.FilaEsperaRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,7 @@ public class ConsultaFaltaService {
 
     private final ConsultaRepository consultas;
     private final VagaRepository vagas;
+    private final FilaEsperaRepository fila;
     private final EntityManager entityManager;
 
     @Transactional
@@ -50,6 +52,16 @@ public class ConsultaFaltaService {
                 : StatusConsulta.FALTOU_ALUNO);
         consulta.setFaltaJustificada(request.justificada());
         consulta.setJustificativaFalta(justificativa);
+        if (consulta.getFilaEsperaId() != null) {
+            var entrada = fila.buscarPorIdParaAtualizacao(consulta.getFilaEsperaId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Entrada da fila vinculada à consulta não encontrada."));
+            entrada.setPrioridadeReagendamento(true);
+            if ("ALOCADO".equals(entrada.getStatusFila())) {
+                entrada.setStatusFila("AGUARDANDO");
+                entrada.setDataSaidaFila(null);
+            }
+        }
         consultas.save(consulta);
     }
 
@@ -74,6 +86,15 @@ public class ConsultaFaltaService {
         if (consultas.existeConsultaAtivaNaVaga(novaVaga.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "A nova vaga já está ocupada por outra consulta.");
+        }
+
+        if (origem.getFilaEsperaId() != null) {
+            var entrada = fila.buscarPorIdParaAtualizacao(origem.getFilaEsperaId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Entrada da fila vinculada à consulta não encontrada."));
+            if ("AGUARDANDO".equals(entrada.getStatusFila())) {
+                entrada.setStatusFila("ALOCADO");
+            }
         }
 
         definirOrigemDoHistorico();
