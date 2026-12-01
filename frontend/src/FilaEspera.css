@@ -207,17 +207,18 @@ body {
 .aplicacao .botao-secundario {
   display: inline-flex !important; justify-content: center; align-items: center;
   min-height: 40px;
+  width: 135px;
   padding: 10px 16px;
   border: 1px solid #d7dee5 !important;
   border-radius: 8px;
-  background: #fff !important;
-  color: #344755 !important;
+  background: #c55117 !important;
+  color: #ffffff !important;
   font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
   opacity: 1 !important;
 }
-.aplicacao .botao-secundario:hover:not(:disabled) { background: #f6f8fa !important; }
+.aplicacao .botao-secundario:hover:not(:disabled) { background: #722c09 !important; }
 
 /* Indicadores da API */
 .aplicacao .indicadores { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }

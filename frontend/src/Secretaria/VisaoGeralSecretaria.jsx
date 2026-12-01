@@ -232,6 +232,7 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
               return <div className="vg-prioridade" key={id}><span className={`vg-ponto prioridade-${id.toLowerCase()}`} /><span>{item.nome}</span><strong>{item.quantidade}</strong></div>
             })}
             {!erros.fila && dados.fila?.length === 0 && <p className="vg-vazio">A fila de espera está vazia.</p>}
+
             <button type="button" className="vg-botao-fila" onClick={() => irPara('fila')}><ListOrdered size={15} aria-hidden="true" /> Abrir fila completa</button>
           </section>
         </aside>

@@ -165,7 +165,7 @@ function TurnosDisponiveisSecretaria({ aoAgendar }) {
           <p>Consultas, turnos e cadeiras por dia.</p>
         </div>
         <details className="turnos-geracao-menu">
-          <summary><CalendarDays size={15} /> Gerar turnos</summary>
+          <summary className="button-gerar-turno"><CalendarDays size={15} /> Gerar turnos</summary>
           <form className="turnos-geracao" onSubmit={gerarPeriodo}>
             <label>Início<input type="date" required value={periodo.inicio} onChange={(event) => setPeriodo({ ...periodo, inicio: event.target.value })} /></label>
             <label>Fim<input type="date" required min={periodo.inicio} value={periodo.fim} onChange={(event) => setPeriodo({ ...periodo, fim: event.target.value })} /></label>
