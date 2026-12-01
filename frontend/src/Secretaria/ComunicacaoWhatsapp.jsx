@@ -255,9 +255,6 @@ function ComunicacaoWhatsapp() {
           <h1>Comunicação</h1>
           <p>Mensagens e fluxos de atendimento · representação de integração, sem envio real.</p>
         </div>
-        <button className="cw-button cw-primary" type="button" onClick={abrirNovaChamada}>
-          <MessageCircle size={16} /> Nova chamada rápida
-        </button>
       </header>
 
       <nav className="cw-tabs" aria-label="Áreas de comunicação">

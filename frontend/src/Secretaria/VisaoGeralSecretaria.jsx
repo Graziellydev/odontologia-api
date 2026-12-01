@@ -216,7 +216,7 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
             <header className="vg-card-cabecalho">
               <div>
                 <h2 id="vg-atencao-titulo">Atenção necessária</h2>
-                <p>Pendências que podem exigir ação</p>
+                <p>Pendências de resolução</p>
               </div>
             </header>
             {erros.solicitacoes && <p className="vg-erro" role="alert">Solicitações: {erros.solicitacoes}</p>}

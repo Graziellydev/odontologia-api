@@ -418,14 +418,15 @@ function FilaEspera({ usuario, onLogout }) {
               <UserPlus size={16} />
               Nova triagem
             </button>
+
           </div>
 
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16 }}>
             <button
-              className="botao-secundario"
-              type="button"
-              onClick={atualizarFila}
-              disabled={carregando}
+                className="botao-secundario"
+                type="button"
+                onClick={atualizarFila}
+                disabled={carregando}
             >
               {carregando ? "Atualizando..." : "Atualizar fila"}
             </button>

@@ -57,9 +57,9 @@
 .profile-layout .profile-nav-item:hover { background: #f7f8fa; color: #314252; }
 .profile-layout .profile-nav-item.is-active { background: var(--profile-accent-soft); color: var(--profile-accent); font-weight: 700; }
 .profile-layout .profile-nav-item.is-active svg { color: var(--profile-accent); }
-.profile-sidebar-info { margin-top: auto; padding: 14px 12px; border: 1px solid #e8eef2; border-radius: 10px; background: #f8fafb; }
+.profile-sidebar-info { margin-top: auto; padding: 14px 12px; border-radius: 10px; background: rgb(244 178 146 / 0.34); }
 .profile-sidebar-info strong { font-size: 12px; }
-.profile-sidebar-info p { margin: 5px 0 0; color: var(--profile-muted); font-size: 11px; line-height: 1.5; }
+.profile-sidebar-info p { margin: 5px 0 0; color: #c55117; font-size: 11px; line-height: 1.5; }
 .profile-sidebar-footer { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding: 18px 10px 0; color: #718092; font-size: 11px; }
 .profile-sidebar-info + .profile-sidebar-footer { margin-top: 12px; }
 .profile-sidebar-footer strong { color: #425466; font-size: 11px; }
