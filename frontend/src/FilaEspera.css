@@ -217,6 +217,7 @@ body {
   font-weight: 650;
   white-space: nowrap;
   opacity: 1 !important;
+  gap: 10px;
 }
 .aplicacao .botao-secundario:hover:not(:disabled) { background: #722c09 !important; }
 

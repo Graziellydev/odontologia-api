@@ -7,7 +7,7 @@ O Supabase precisa conter um conjunto previsível de contas iniciais para valida
 ## What Changes
 
 - Adicionar a migration sequencial `V19__seed_usuarios_iniciais.sql`, inserindo as 13 contas informadas com hashes BCrypt compatíveis com `BCryptPasswordEncoder` e `ON CONFLICT DO NOTHING`.
-- Aplicar V19 diretamente ao Supabase usando credenciais carregadas somente na memória, sem escrever valores no `.env`; verificar os 13 registros, os perfis e a correspondência das senhas com BCrypt.
+- Aplicar V19 diretamente ao Supabase usando credenciais carregadas somente na memória, sem escrever valores no `../../../.env`; verificar os 13 registros, os perfis e a correspondência das senhas com BCrypt.
 - Criar `usuarios_sistema.md` na raiz com a tabela dos 13 usuários de teste, seus dados de acesso e instruções breves de login.
 
 ## Capabilities

@@ -13,7 +13,7 @@ See `proposal.md` for motivation. Maven currently lives in the repository root. 
 ## Decisions
 
 - Move Maven files with `git mv` and run wrapper from `backend/`. Change ignore rules to cover `backend/target/`; leave frontend scripts and OpenSpec paths rooted in repository root.
-- Since application config imports a root `.env`, update only the import expression to `optional:file:../.env[.properties]`. The `.env` content is not part of the change.
+- Since application config imports a root `../../../.env`, update only the import expression to `optional:file:../.env[.properties]`. The `../../../.env` content is not part of the change.
 - Fix lint findings in source: remove unused declarations, make effects asynchronous where synchronizing with external data, derive state rather than mirroring props when appropriate, and split React component exports only where Fast Refresh requires it. Do not disable lint rules globally.
 - Preserve existing tasks from `ajustes-tecnicos-arquitetura` where implementation overlaps; do not duplicate or regress those changes. Canonical consultation remains `Consulta`.
 - Restore V2–V9 only after comparing Git introduction blobs and actual Flyway history checksums. A migration repair or V19 is not inferred from unavailable production evidence.

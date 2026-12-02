@@ -15,7 +15,7 @@ Ver `proposal.md` e as capacidades em `specs/`. V1 define `usuarios.perfil` como
 - V19 insere somente `nome`, `email`, `senha_hash`, `perfil` e `matricula_ou_registro`; deixa semestre nulo e usa os defaults existentes para `ativo` e timestamps.
 - Os hashes BCrypt são gerados com o `BCryptPasswordEncoder` existente e persistidos como constantes SQL. As senhas em texto aparecem somente no documento de contas de teste e nos dados de teste da verificação, nunca na migration.
 - `ON CONFLICT DO NOTHING` cobre as constraints únicas de e-mail e matrícula sem alterar registros preexistentes. A verificação compara as 13 combinações e exige os dados esperados; se uma identidade colidir com uma conta divergente, a aplicação não sobrescreve a conta e a validação falha com a divergência identificada.
-- A aplicação Supabase ocorre em execução única usando Flyway e credenciais exportadas apenas para o processo, lidas da configuração local autorizada. A saída não deve imprimir URL, usuário, senha, hash, nem conteúdo do `.env`. Não executar `clean` nem alterar `.env`.
+- A aplicação Supabase ocorre em execução única usando Flyway e credenciais exportadas apenas para o processo, lidas da configuração local autorizada. A saída não deve imprimir URL, usuário, senha, hash, nem conteúdo do `../../../.env`. Não executar `clean` nem alterar `../../../.env`.
 - A validação automatizada consulta os 13 registros por e-mail/matrícula, verifica as três contagens de perfil e usa `PasswordEncoder.matches` para cada senha. A mesma migration é então reexecutada/validada para comprovar idempotência.
 - `usuarios_sistema.md` contém as senhas solicitadas porque é documentação explícita de contas de teste; identifica o arquivo como não operacional e exige rotação antes de uso real.
 

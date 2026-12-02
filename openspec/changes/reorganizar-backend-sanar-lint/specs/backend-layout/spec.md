@@ -17,5 +17,5 @@ O projeto Spring Boot SHALL ser compilável e executável a partir de `backend/`
 O backend SHALL resolver arquivos de configuração compartilhados na raiz por caminhos relativos à nova localização.
 
 #### Scenario: Import de configuração raiz
-- **WHEN** Spring Boot é iniciado no diretório `backend/` e a configuração importa `.env` opcionalmente
+- **WHEN** Spring Boot é iniciado no diretório `backend/` e a configuração importa `../../../../../.env` opcionalmente
 - **THEN** a importação aponta para `../.env` sem alterar esse arquivo

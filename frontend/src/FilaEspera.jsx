@@ -16,7 +16,7 @@ import {
   Search,
   UserPlus,
   ListOrdered,
-  X
+  X, RefreshCw
 } from "lucide-react";
 
 import { listarFilaEspera, adicionarEntradaFila, alocarPaciente, buscarPacienteTriagem, listarProcedimentosTriagem } from "./service/FilaEsperaService";
@@ -398,23 +398,28 @@ function FilaEspera({ usuario, onLogout }) {
               </p>
             </div>
 
+
+
+          </div>
+
+
+
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16, gap: "10px"}}>
             <button
-              className="botao-primario"
-              onClick={() => abrirTriagem()}
+                className="botao-primario"
+                onClick={() => abrirTriagem()}
             >
               <UserPlus size={16} />
               Nova triagem
             </button>
 
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16 }}>
             <button
                 className="botao-secundario"
                 type="button"
                 onClick={atualizarFila}
                 disabled={carregando}
             >
+              <RefreshCw size={14} aria-hidden="true" />
               {carregando ? "Atualizando..." : "Atualizar fila"}
             </button>
           </div>

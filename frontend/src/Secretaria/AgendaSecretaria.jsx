@@ -8,6 +8,7 @@ import AgendaConsultas from './AgendaConsultas.jsx'
 import './AgendaSecretaria.css'
 import Toast from '../Toast.jsx'
 
+
 function mensagemDeErro(erro) {
   if (erro?.status >= 500 || erro?.response?.status >= 500) return 'Servico da agenda indisponivel. Tente novamente em instantes.'
   const detalhe = erro?.response?.data?.detail || erro?.response?.data?.message || erro?.response?.data?.error
@@ -99,7 +100,9 @@ function AgendaSecretaria() {
           <h1 className="agenda-titulo">Agenda oficial</h1>
           <p className="agenda-subtitulo">Consultas, turnos e cadeiras da clínica-escola.</p>
         </div>
-        <button className="agenda-botao-agendar" type="button" onClick={() => document.getElementById('novo-agendamento-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Agendar consulta</button>
+        <button className="agenda-botao-agendar" type="button" onClick={() => document.getElementById('novo-agendamento-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
+          Agendar consulta
+        </button>
       </header>
 
       <TurnosDisponiveisSecretaria

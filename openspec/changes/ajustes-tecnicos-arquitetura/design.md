@@ -4,7 +4,7 @@
 
 See `proposal.md` for motivation. `application.properties` currently enables `ddl-auto=validate` and `baseline-on-migrate=true`; the prontuário authorization service embeds 08:00–12:00 and 13:00–17:00. `pacientes` has V9/V13 columns absent from `Paciente`, while the controller exposes that entity directly. `Consulta` and `ConsultaRetorno` both map `consultas` and declare `@Version`.
 
-The Git history shows all V2–V9 files changed after their initial addition. The precise baseline used by Supabase must be established from the repository revision that matches its Flyway history before any file is restored. `.env` is out of scope for all inspection and changes.
+The Git history shows all V2–V9 files changed after their initial addition. The precise baseline used by Supabase must be established from the repository revision that matches its Flyway history before any file is restored. `../../../.env` is out of scope for all inspection and changes.
 
 ## Goals / Non-Goals
 
@@ -64,7 +64,7 @@ Only controller checks were rejected because coverage can be missed by a new met
 
 ## Migration Plan
 
-1. Capture the Supabase `flyway_schema_history` versions/checksums without opening `.env`; compare them to Git blobs for V2–V9.
+1. Capture the Supabase `flyway_schema_history` versions/checksums without opening `../../../.env`; compare them to Git blobs for V2–V9.
 2. Restore only verified historical migration content, set baseline-on-migrate false, and create V19 only for a remaining structural correction.
 3. Deploy to a clean validation database, run Flyway validation and Hibernate validation, then run authorization and workflow tests.
 4. Deploy application and migration together. Roll back application code if needed; do not edit an applied V19—use a later corrective migration for database rollback.

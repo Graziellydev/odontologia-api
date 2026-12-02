@@ -10,7 +10,7 @@ Testes existentes incluem segurança, autenticação, prontuário, fila, consult
 
 **Goals:** evidência reproduzível com dados sintéticos, autorização explícita e preservação de integridade.
 
-**Non-Goals:** inferir capacidade de produção a partir de H2; modificar V1–V20 ou `.env`; testar carga no Supabase compartilhado.
+**Non-Goals:** inferir capacidade de produção a partir de H2; modificar V1–V20 ou `../../../.env`; testar carga no Supabase compartilhado.
 
 ## Decisions
 
@@ -20,7 +20,7 @@ Testes existentes incluem segurança, autenticação, prontuário, fila, consult
 - Ativar `spring.flyway.validate-on-migrate=true`, conservar IPv4 no plugin e Hikari máximo 4; `http-only=true`, `same-site=lax`, `secure=${SESSION_COOKIE_SECURE:false}` com true sob HTTPS. Validar antes de implantar e não usar repair automático.
 - Negar leitura individual ao coordenador conforme TS-07, em conflito com o comportamento existente; revisar contratos e testes de leitura, sem restringir relatórios agregados.
 - A verificação dos usuários da V19 no Supabase de homologação é somente leitura, incluindo perfis e BCrypt; a reaplicação idempotente da V19 ocorre em H2 em memória e integra o `mvn test` padrão. Nunca reaplicar a V19 no Supabase para esse teste.
-- Selenium Java em escopo test, tag e perfil `-Pe2e`; usar dados sintéticos identificados e navegador headless. O Supabase do `.env` foi autorizado como homologação acadêmica: remover somente os registros criados pela suíte e preservar dados iniciais V10/V19/V20. Quando triggers de imutabilidade impedirem limpeza segura, usar ambiente descartável isolado, sem DROP/TRUNCATE no banco autorizado.
+- Selenium Java em escopo test, tag e perfil `-Pe2e`; usar dados sintéticos identificados e navegador headless. O Supabase do `../../../.env` foi autorizado como homologação acadêmica: remover somente os registros criados pela suíte e preservar dados iniciais V10/V19/V20. Quando triggers de imutabilidade impedirem limpeza segura, usar ambiente descartável isolado, sem DROP/TRUNCATE no banco autorizado.
 - Benchmark local com mock ou banco isolado, usuários autorizados, aquecimento, estágios 10/25/50, duração e taxa de chegada documentadas, repetição e métricas por endpoint. As rotas indicadas no pedido devem ser corrigidas para contratos reais: login `/api/auth/login`; descobrir rota real de pacientes do turno e não tratar 404 como sucesso. Resultados: pendentes de execução. Quatro conexões são limite concorrente por instância, não RPS; H2/mock não estima capacidade do Session Pooler remoto.
 - Gerador openpyxl consome catálogo versionado e relatórios reais de execução; ausências são não executadas. Planilhas incluem ID, requisito, módulo, cenário, pré-condições, dados, passos, esperado, obtido, status e origem, mais resumo com exclusões e indicadores disponíveis. Não incluir dados reais ou segredos.
 

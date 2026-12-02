@@ -26,11 +26,11 @@
 ## 5. Integrated verification
 
 - [x] 5.1 Run `npm run lint`, `npm test`, and `npm run build` in frontend and `backend\\mvnw.cmd test "-Dspring.profiles.active=supabase-test"`; record results.
-- [x] 5.2 Review final diff and OpenSpec progress, verifying `.env` remains untouched and all approved tasks are complete.
+- [x] 5.2 Review final diff and OpenSpec progress, verifying `../../../.env` remains untouched and all approved tasks are complete.
 
 ## Execution record
 
 - Frontend: `npm run lint` passed with no diagnostics; `npm test` passed (53/53); `npm run build` passed.
 - Backend: `mvnw.cmd test -Dspring.profiles.active=supabase-test` passed against Supabase (221 tests, 0 failures, 0 errors, 10 skipped). `ProntuarioSupabaseIntegrationTest` passed all 8 tests; `SupabaseSchemaAuditIntegrationTest` passed and ran `Flyway.validate()`.
 - V2–V9 match their original Git blobs byte-for-byte, and Flyway validation against Supabase passed. The deployed `pacientes` table contains V2 columns plus `uf` and `sexo`, but not the V9 ficha fields; the JPA mapping now follows the deployed schema and keeps `uf`/`sexo` typed as `CHAR`. No migration or database DDL was applied.
-- Credentials were read from `.env` only into the Maven process environment for this verification; their values were not printed and the file was not modified.
+- Credentials were read from `../../../.env` only into the Maven process environment for this verification; their values were not printed and the file was not modified.

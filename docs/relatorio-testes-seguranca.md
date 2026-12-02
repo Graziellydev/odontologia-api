@@ -2,7 +2,7 @@
 
 > Atualização de 30/11/2026: CSRF está habilitado e o identificador de sessão é renovado no login. As pendências históricas sobre CSRF abaixo descrevem o estado da auditoria original. O cookie de sessão está configurado com HttpOnly e SameSite=Lax; em produção sob HTTPS, definir `SESSION_COOKIE_SECURE=true` e configurar o proxy reverso corretamente. A validação de checksums do Flyway está habilitada.
 
-> Credenciais históricas: não há evidência documental de rotação. A confirmação e, se necessário, rotação da senha do banco e dos tokens expostos permanecem pendências operacionais; não registrar valores em relatórios. Em 30/11/2026, o `.env` permaneceu com hash inalterado durante a verificação e não havia alterações nas migrations rastreadas.
+> Credenciais históricas: não há evidência documental de rotação. A confirmação e, se necessário, rotação da senha do banco e dos tokens expostos permanecem pendências operacionais; não registrar valores em relatórios. Em 30/11/2026, o `../.env` permaneceu com hash inalterado durante a verificação e não havia alterações nas migrations rastreadas.
 
 **Data:** 14/11/2026  
 **Escopo:** testes locais da API, verificacao de seguranca e build do frontend.
@@ -48,7 +48,7 @@ Essa verificacao foi ignorada nesta rodada porque nenhuma variavel de conexao es
 - **Senhas sem hash:** o login comparava a senha recebida diretamente com `senha_hash`. Agora aceita BCrypt; para compatibilidade com registros legados em texto puro, compara em tempo constante e converte o registro para BCrypt no primeiro login valido, dentro de transacao. Foram adicionados testes para hash, conversao e rejeicao de senha/conta invalida.
 - **Exposicao de excecoes:** o login capturava qualquer `RuntimeException`, imprimia stack trace e respondia como erro de credencial. Agora somente credenciais invalidas viram 401; erros internos nao sao mascarados nem impressos diretamente pelo controller.
 - **Respostas de autorizacao:** endpoints protegidos agora respondem 401 sem sessao e 403 para perfil sem permissao, com corpo JSON generico. Testes MockMvc verificam anonimo e perfil ALUNO nas rotas de pacientes, vagas e faltas.
-- **Configuracao e arquivos locais:** `application.properties` usa `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`; `.gitignore` cobre `.env` e configuracoes locais de teste.
+- **Configuracao e arquivos locais:** `application.properties` usa `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`; `.gitignore` cobre `../.env` e configuracoes locais de teste.
 - **SQL da grade:** a consulta atual de `listarGradeSemanal` inclui filtros de disciplina e situacao apenas quando fornecidos. O teste `gradeSemFiltrosNaoIncluiParametrosNulosSemTipo` protege contra o SQL antigo com `? IS NULL`, que causava erro de inferencia de tipo no PostgreSQL. A consulta nao foi executada contra o Supabase nesta rodada.
 
 ## Pendencias e riscos

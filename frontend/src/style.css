@@ -23,13 +23,14 @@ button {
   min-height: 100vh;
 }
 aside {
-  width: 235px;
   background: white;
   border-right: 1px solid #e5e8eb;
   padding: 30px 17px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  border: 1px solid rgb(225 224 224 / 0.87);
+  border-radius: 10px;
 }
 .brand {
   color: #cc4e13;

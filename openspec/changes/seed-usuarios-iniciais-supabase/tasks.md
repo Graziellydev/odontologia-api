@@ -11,6 +11,6 @@
 
 ## 3. Aplicação e verificação no Supabase
 
-- [x] 3.1 Verificar a conexão e validar o histórico Flyway do Supabase; carregar DB_URL, DB_USERNAME e DB_PASSWORD apenas em variáveis do processo, sem exibir valores, gravar credenciais ou alterar `.env`.
+- [x] 3.1 Verificar a conexão e validar o histórico Flyway do Supabase; carregar DB_URL, DB_USERNAME e DB_PASSWORD apenas em variáveis do processo, sem exibir valores, gravar credenciais ou alterar `../../../.env`.
 - [x] 3.2 Aplicar V19 no Supabase sem executar `clean`; consultar os 13 registros por e-mail/matrícula e conferir exatamente dois SECRETARIA, dez ALUNO e um COORDENADOR, com todos os hashes BCrypt correspondentes às senhas definidas.
 - [x] 3.3 Reexecutar a validação/aplicação idempotente e confirmar que a quantidade de registros e os dados existentes permanecem iguais; registrar comando e resultado sem credenciais.

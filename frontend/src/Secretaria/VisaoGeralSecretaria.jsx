@@ -138,7 +138,7 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
           <p>Acompanhe o movimento da clínica em {dataLegivel(dataHoje)}.</p>
         </div>
         <button className="vg-atualizar" type="button" onClick={() => void atualizar()} disabled={atualizando} aria-label="Atualizar dados da visão geral">
-          <RefreshCw size={16} aria-hidden="true" className={atualizando ? 'vg-girando' : ''} />
+          <RefreshCw size={15} aria-hidden="true" className={atualizando ? 'vg-girando' : ''} />
           {atualizando ? 'Atualizando…' : 'Atualizar'}
         </button>
       </header>
@@ -176,11 +176,12 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
 
       <div className="vg-grade-principal">
         <div className="vg-coluna-agenda">
+          <div className="grid-titulo">
+            <div><h2 id="vg-agenda-titulo">Agenda de hoje</h2><p>Atendimentos agrupados por turno</p></div>
+            <div style={{alignContent: "center", textAlign:"right"}} className="vg-agenda-acao"><button type="button" className="vg-link" onClick={() => irPara('agenda')}>Ver agenda <span aria-hidden="true">→</span></button></div>
+          </div>
+
           <section className="vg-card vg-agenda" aria-labelledby="vg-agenda-titulo">
-            <header className="vg-card-cabecalho">
-              <div><h2 id="vg-agenda-titulo">Agenda de hoje</h2><p>Atendimentos agrupados por turno</p></div>
-              <button type="button" className="vg-link" onClick={() => irPara('agenda')}>Ver agenda <span aria-hidden="true">→</span></button>
-            </header>
             {erros.consultas && <p className="vg-erro" role="alert">Agenda: {erros.consultas}</p>}
             {!erros.consultas && dados.consultas?.length === 0 && <p className="vg-vazio">Não há atendimentos agendados para hoje.</p>}
             {!erros.consultas && consultasAtivas.length > 0 && <div className="vg-lista-agenda">
@@ -213,8 +214,8 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
         <aside className="vg-coluna-lateral" aria-label="Pendências e prioridade">
           <section className="vg-card vg-atencao" aria-labelledby="vg-atencao-titulo">
             <header className="vg-card-cabecalho">
-              <div>
-                <h2 id="vg-atencao-titulo">Atenção necessária</h2>
+              <div className="card-atencao-titulo">
+                <h2 id="vg-atencao-titulo" >Atenção necessária</h2>
                 <p>Pendências de resolução</p>
               </div>
             </header>

@@ -1,3 +1,4 @@
+:q
 # Usuários de teste do Odonto_Uni
 
 Estas são contas de teste para validar os perfis de acesso do sistema. A senha é a mesma para todas as contas do respectivo perfil.

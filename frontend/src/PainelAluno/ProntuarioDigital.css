@@ -1,6 +1,6 @@
 .prontuario-page,
 .prontuario-turno {
-  --clinical-orange: #c65117;
+  --clinical-orange: #df6121;
   --clinical-green: #287252;
   --clinical-green-soft: #eaf5ee;
   --clinical-border: #e3e8eb;
@@ -47,6 +47,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   min-height: 40px; border-radius: 8px; padding: 10px 14px; font: inherit; font-weight: 700;
 }
+.prontuario-primary:hover{background: #c44d0a; border: 1px solid #c44d0a}
 .prontuario-primary { border: 1px solid var(--clinical-orange); background: var(--clinical-orange); color: #fff; }
 .prontuario-primary:disabled { opacity: .55; cursor: not-allowed; }
 .prontuario-secondary { border: 1px solid var(--clinical-border); background: #fff; color: #46545a; }

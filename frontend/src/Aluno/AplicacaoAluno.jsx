@@ -229,7 +229,7 @@ function AplicacaoAluno({ usuario, aoSair }) {
             <h3>3. Aguarde a secretaria</h3><p>Sua solicitação fica pendente de aprovação. Você pode acompanhar o andamento em “Minhas requisições”.</p>
             <hr/><p>O aluno não escolhe pacientes da fila nem realiza agendamentos por esta tela.</p>
           </section>
-        </div> : <section className="listing"><div className="list-title"><h2>Solicitações enviadas</h2><button className="refresh" onClick={atualizarSolicitacoes}><RefreshCcw size={14}/> Atualizar</button></div>
+        </div> : <section className="listing"><div className="list-title"><h2>Solicitações enviadas</h2><button className="refresh atu-requisicoes" onClick={atualizarSolicitacoes}><RefreshCcw size={14}/> Atualizar</button></div>
           <div className="table-wrap"><table><thead><tr><th>Solicitação</th><th>Enviada em</th><th>Perfil</th><th>Status</th><th>Detalhes</th></tr></thead>
             <tbody>{solicitacoes.length ? solicitacoes.map(s => <tr key={s.id}><td>REQ-{String(s.id).padStart(3, '0')}</td><td>{dataBR(s.dataSolicitacao)}</td><td>{nomeTurma(s.turmaId)}<br/><span className="muted">{nomeProcedimento(s.procedimentoId)} • Dente {s.dente}</span></td><td><span className="status">{rotulosStatus[s.statusSolicitacao] || s.statusSolicitacao}</span></td><td><button className="link" onClick={() => setDetalhe(s)}>Ver requisição</button></td></tr>) : <tr><td colSpan={5} className="empty">Você ainda não enviou solicitações.</td></tr>}</tbody>
           </table><div className="table-foot">{solicitacoes.length} requisição(ões)</div></div>

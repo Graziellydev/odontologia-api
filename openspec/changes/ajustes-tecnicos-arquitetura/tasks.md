@@ -22,11 +22,11 @@
 
 ## 4. Integridade de migrations e Flyway
 
-- [ ] 4.1 Comparar blobs Git de V2–V9 com a revisão de introdução `6ca080d050d07d98042976682b1867361bcd361b` e com `flyway_schema_history` do Supabase, sem ler ou modificar `.env`; registrar versões e checksums obtidos antes de qualquer restauração.
+- [ ] 4.1 Comparar blobs Git de V2–V9 com a revisão de introdução `6ca080d050d07d98042976682b1867361bcd361b` e com `flyway_schema_history` do Supabase, sem ler ou modificar `../../../.env`; registrar versões e checksums obtidos antes de qualquer restauração.
 - [ ] 4.2 Restaurar V2–V9 somente aos bytes cuja correspondência com o histórico aplicado foi confirmada; verificar `git diff --check` e Flyway `validate` contra banco representativo.
 - [ ] 4.3 Definir `spring.flyway.baseline-on-migrate=false` nas configurações que habilitam Flyway; verificar que um banco não vazio sem histórico não recebe baseline automático.
 - [ ] 4.4 Criar exclusivamente `V19__*.sql` caso a reconciliação revele ajuste estrutural remanescente, usando DDL idempotente; verificar em schema limpo e em schema já ajustado. Não criar V19 se não houver delta estrutural.
-- [ ] 4.5 Executar validação Flyway e Hibernate contra PostgreSQL/Supabase de teste com credenciais fornecidas pelo ambiente, mantendo `.env` intocado; registrar o resultado dos checksums e de `ddl-auto=validate`.
+- [ ] 4.5 Executar validação Flyway e Hibernate contra PostgreSQL/Supabase de teste com credenciais fornecidas pelo ambiente, mantendo `../../../.env` intocado; registrar o resultado dos checksums e de `ddl-auto=validate`.
 
 ## 5. Convenção de autorização
 
@@ -38,4 +38,4 @@
 ## 6. Validação integrada
 
 - [ ] 6.1 Executar a suíte Maven pertinente e os perfis de validação PostgreSQL disponíveis, verificando build, Flyway, Hibernate e todos os cenários das cinco specs.
-- [ ] 6.2 Revisar a documentação de configuração e o diff final para confirmar que somente código, properties, migrations permitidas e testes foram alterados, e que `.env` não foi lido nem modificado.
+- [ ] 6.2 Revisar a documentação de configuração e o diff final para confirmar que somente código, properties, migrations permitidas e testes foram alterados, e que `../../../.env` não foi lido nem modificado.

@@ -6,7 +6,7 @@ O repositório mantém o Maven/Spring na raiz ao lado do frontend, o que dificul
 
 ## What Changes
 
-- **BREAKING** Mover o projeto Maven completo para `backend/`, preservando o histórico Git e mantendo `frontend/`, `openspec/` e `.env` na raiz; corrigir caminhos relativos do wrapper, build, ignore e configuração Spring.
+- **BREAKING** Mover o projeto Maven completo para `backend/`, preservando o histórico Git e mantendo `frontend/`, `openspec/` e `../../../.env` na raiz; corrigir caminhos relativos do wrapper, build, ignore e configuração Spring.
 - Corrigir todas as falhas e warnings do ESLint em `frontend/src/` e `frontend/tests/`, sem alterar comportamento funcional ou design.
 - Configurar janelas clínicas do prontuário por propriedades, completar o mapeamento/contratos da ficha física de paciente e unificar o mapeamento versionado da tabela `consultas`.
 - Preservar checksums das migrations V2–V9, desativar baseline automático e criar V19 somente se houver diferença estrutural confirmada.
