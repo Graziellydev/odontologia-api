@@ -3,6 +3,7 @@ package br.com.unicatolica.odontologia_api.e2e;
 import java.sql.DriverManager;
 import java.time.Duration;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -15,13 +16,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("e2e")
 class SeleniumCadastroPacienteE2ETest {
-    @Test void cadastraPacienteEMostraToast() throws Exception {
+    @Test @DisplayName("TC-E2E-03 - cadastro de paciente e confirmação visual") void cadastraPacienteEMostraToast() throws Exception {
         String run = UUID.randomUUID().toString().replace("-", "");
         String email = "e2e-" + run + "@test.invalid";
         String nome = "E2E " + run;
         String cpf = String.format("%011d", java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L));
         String senha = "E2e-Sintetico-2026!";
-        try (var connection = DriverManager.getConnection(required("DB_URL"), required("DB_USERNAME"), required("DB_PASSWORD"))) {
+        try (var connection = DriverManager.getConnection(required("E2E_DB_URL"), required("E2E_DB_USERNAME"), required("E2E_DB_PASSWORD"))) {
             Long userId = null;
             boolean[] cadastrado = {false};
             try {
@@ -30,12 +31,10 @@ class SeleniumCadastroPacienteE2ETest {
                     insert.setString(3, new BCryptPasswordEncoder().encode(senha)); insert.setString(4, "E2E-" + run);
                     try (var result = insert.executeQuery()) { assertTrue(result.next()); userId = result.getLong(1); }
                 }
-                EdgeOptions options = new EdgeOptions();
-                options.addArguments("--headless=new", "--disable-gpu", "--no-sandbox", "--window-size=1280,900");
-                EdgeDriver driver = new EdgeDriver(options);
+                EdgeDriver driver = E2ESupport.newDriver();
                 try {
-                    driver.get("http://localhost:5173/");
-                    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(25));
+                    driver.get(E2ESupport.baseUrl());
+                    WebDriverWait wait = E2ESupport.waitFor(driver);
                     wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[@role='tab' and normalize-space(.)='Secretaria']"))).click();
                     wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[autocomplete='username']"))).sendKeys(email);
                     driver.findElement(By.cssSelector("input[autocomplete='current-password']")).sendKeys(senha);

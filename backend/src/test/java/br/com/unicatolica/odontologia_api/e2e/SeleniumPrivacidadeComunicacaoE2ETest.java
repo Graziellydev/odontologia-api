@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -19,11 +20,11 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("e2e")
 class SeleniumPrivacidadeComunicacaoE2ETest {
     record Conta(long id, String email, String aba) { }
-    @Test void perfisNaoLeemProntuarioEComunicacaoMostraLink() throws Exception {
+    @Test @DisplayName("TC-E2E-08 - privacidade do prontuário e comunicação") void perfisNaoLeemProntuarioEComunicacaoMostraLink() throws Exception {
         String run = UUID.randomUUID().toString().replace("-", "");
         String nome = "E2E " + run, senha = "E2e-Sintetico-2026!";
         String cpf = String.format("%011d", java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L));
-        try (Connection connection = DriverManager.getConnection(required("DB_URL"), required("DB_USERNAME"), required("DB_PASSWORD"))) {
+        try (Connection connection = DriverManager.getConnection(required("E2E_DB_URL"), required("E2E_DB_USERNAME"), required("E2E_DB_PASSWORD"))) {
             List<Conta> contas = new ArrayList<>(); Long paciente = null, notificacao = null;
             try {
                 String hash = new BCryptPasswordEncoder().encode(senha);
@@ -34,12 +35,11 @@ class SeleniumPrivacidadeComunicacaoE2ETest {
                 }
                 paciente = insert(connection, "INSERT INTO pacientes (nome_completo,cpf,data_nascimento,telefone,bairro,cidade) VALUES (?,?,DATE '1990-01-01','88999999999','Teste','Teste') RETURNING id", nome, cpf);
                 notificacao = insert(connection, "INSERT INTO notificacoes_whatsapp (paciente_id,tipo_mensagem,conteudo_mensagem,status_envio) VALUES (?,'LEMBRETE_24H',?,'PENDENTE') RETURNING id", paciente, "E2E lembrete " + run);
-                EdgeOptions options = new EdgeOptions(); options.addArguments("--headless=new", "--disable-gpu", "--no-sandbox", "--window-size=1280,900");
-                EdgeDriver driver = new EdgeDriver(options);
+                EdgeDriver driver = E2ESupport.newDriver();
                 try {
-                    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(25));
+                    WebDriverWait wait = E2ESupport.waitFor(driver);
                     for (Conta conta : contas) {
-                        driver.get("http://localhost:5173/"); driver.manage().deleteAllCookies();
+                        driver.get(E2ESupport.baseUrl()); driver.manage().deleteAllCookies();
                         driver.executeScript("window.localStorage.clear()"); driver.navigate().refresh();
                         wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[@role='tab' and normalize-space(.)='" + conta.aba() + "']"))).click();
                         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[autocomplete='username']"))).sendKeys(conta.email());

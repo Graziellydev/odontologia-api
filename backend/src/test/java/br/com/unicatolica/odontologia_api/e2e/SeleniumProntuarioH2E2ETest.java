@@ -2,9 +2,13 @@ package br.com.unicatolica.odontologia_api.e2e;
 
 import org.h2.api.Trigger;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.openqa.selenium.By;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
@@ -23,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("e2e")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT, properties = {
         "server.port=8080", "spring.datasource.url=jdbc:h2:mem:ts06;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver", "spring.datasource.username=sa", "spring.datasource.password=",
@@ -69,12 +74,11 @@ public class SeleniumProntuarioH2E2ETest {
         jdbc.execute("INSERT INTO consultas VALUES (1,1,1,1,1,'36','I',1,'AGENDADO')");
     }
 
-    @Test void clinicaComEvolucaoImutavelEAdendo() throws Exception {
-        EdgeOptions options = new EdgeOptions(); options.addArguments("--headless=new", "--disable-gpu", "--no-sandbox", "--window-size=1280,900");
-        EdgeDriver driver = new EdgeDriver(options);
+    @Test @Order(1) @DisplayName("TC-E2E-07 - evolução assinada imutável e adendo") void clinicaComEvolucaoImutavelEAdendo() throws Exception {
+                EdgeDriver driver = E2ESupport.newDriver();
         try {
-            var wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-            driver.get("http://localhost:5173/");
+            var wait = E2ESupport.waitFor(driver);
+            driver.get(E2ESupport.baseUrl());
             wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[@role='tab' and normalize-space(.)='Aluno']"))).click();
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[autocomplete='username']"))).sendKeys("e2e-aluno@test.invalid");
             driver.findElement(By.cssSelector("input[autocomplete='current-password']")).sendKeys("E2e-Sintetico-2026!");
@@ -102,6 +106,83 @@ public class SeleniumProntuarioH2E2ETest {
             assertEquals(assinatura, jdbc.queryForObject("SELECT assinatura_digital FROM prontuarios WHERE consulta_id=1", String.class));
         } finally { driver.quit(); }
     }
+    @Test @Order(2)
+    @DisplayName("TC-E2E-26 - histórico cronológico somente leitura com marca d'água")
+    void consultaHistoricoCronologicoSomenteLeitura() {
+        EdgeDriver driver = E2ESupport.newDriver();
+        try {
+            var wait=E2ESupport.waitFor(driver);
+            abrirProntuario(driver,wait);
+            wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[@role='tab' and normalize-space(.)='Histórico de procedimentos']"))).click();
+            var history=wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".prontuario-procedure-grid .prontuario-history-card")));
+            assertTrue(history.getText().contains("Histórico cronológico"));
+            assertTrue(history.getText().contains("Adendo sintético E2E."));
+            assertTrue(history.findElements(By.cssSelector("input,textarea,button[type=submit],button[title*=Editar]")).isEmpty(),
+                    "A linha do tempo deve ser somente leitura");
+            var watermark=driver.findElement(By.cssSelector(".prontuario-watermark"));
+            assertTrue(watermark.isDisplayed());
+            assertTrue(watermark.getText().contains("E2E Aluno"));
+            var entries=driver.findElements(By.cssSelector(".prontuario-procedure-grid .prontuario-evolution"));
+            assertFalse(entries.isEmpty());
+            assertTrue(entries.get(0).getText().contains("Assinatura Digital Temporal Não Editável"));
+        } finally { driver.quit(); }
+    }
+
+    @Test @Order(3)
+    @DisplayName("TC-E2E-27 - mantém assinatura e ordena múltiplos adendos após reabertura")
+    void preservaAssinaturaComMultiplosAdendosAposReabertura() {
+        String signature=jdbc.queryForObject("SELECT assinatura_digital FROM prontuarios WHERE consulta_id=1",String.class);
+        EdgeDriver driver=E2ESupport.newDriver();
+        try {
+            var wait=E2ESupport.waitFor(driver);
+            abrirProntuario(driver,wait);
+            adicionarAdendo(driver,wait,"Segundo adendo E2E cronológico");
+            adicionarAdendo(driver,wait,"Terceiro adendo E2E cronológico");
+            driver.navigate().refresh();
+            abrirProntuario(driver,wait);
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(@class,'prontuario-addendum-entry')]//p[normalize-space(.)='Terceiro adendo E2E cronológico']")));
+            var entries=driver.findElements(By.cssSelector(".prontuario-addendum-entry p"));
+            var texts=entries.stream().map(e->e.getText()).toList();
+            assertTrue(texts.indexOf("Adendo sintético E2E.") < texts.indexOf("Segundo adendo E2E cronológico"));
+            assertTrue(texts.indexOf("Segundo adendo E2E cronológico") < texts.indexOf("Terceiro adendo E2E cronológico"));
+            assertEquals(signature,jdbc.queryForObject("SELECT assinatura_digital FROM prontuarios WHERE consulta_id=1",String.class));
+            assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM prontuario_adendos WHERE prontuario_id=(SELECT id FROM prontuarios WHERE consulta_id=1)",Integer.class));
+            assertTrue(driver.findElement(By.cssSelector(".prontuario-saved-card")).getText().contains("Assinatura Digital Temporal Não Editável"));
+        } finally { driver.quit(); }
+    }
+
+    private static void abrirProntuario(EdgeDriver driver,WebDriverWait wait) {
+        if (!driver.getCurrentUrl().startsWith(E2ESupport.baseUrl())) driver.get(E2ESupport.baseUrl());
+        String estado = wait.until(driverRef -> {
+            boolean secaoAlunoVisivel = driverRef.findElements(By.xpath(
+                    "//button[contains(@class,'profile-nav-item') and .//span[normalize-space(.)='Pacientes do turno']]"))
+                    .stream().anyMatch(org.openqa.selenium.WebElement::isDisplayed);
+            if (secaoAlunoVisivel) return "autenticado";
+            boolean selecaoPerfilVisivel = driverRef.findElements(By.xpath(
+                    "//button[@role='tab' and normalize-space(.)='Aluno']"))
+                    .stream().anyMatch(org.openqa.selenium.WebElement::isDisplayed);
+            return selecaoPerfilVisivel ? "login" : null;
+        });
+        if ("login".equals(estado)) {
+            E2ESupport.login(driver,"Aluno","e2e-aluno@test.invalid","E2e-Sintetico-2026!");
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(
+                    "//button[contains(@class,'profile-nav-item') and .//span[normalize-space(.)='Pacientes do turno']]")));
+        }
+        E2ESupport.clickButton(driver,"Pacientes do turno");
+        var card=wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//article[contains(.,'E2E Paciente')]")));
+        card.findElement(By.tagName("button")).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".prontuario-watermark")));
+    }
+
+    private static void adicionarAdendo(EdgeDriver driver,WebDriverWait wait,String text) {
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[contains(.,'Adicionar adendo')]"))).click();
+        var dialog=wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[role=dialog][aria-label='Adicionar adendo']")));
+        dialog.findElement(By.tagName("textarea")).sendKeys(text);
+        dialog.findElement(By.cssSelector("button[type=submit]")).click();
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("[role=dialog][aria-label='Adicionar adendo']")));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(@class,'prontuario-addendum-entry')]//p[normalize-space(.)='"+text+"']")));
+    }
+
     public static boolean procedimentoPermitido(Connection c, long disciplina, long procedimento, String dente, String classe) throws SQLException {
         try (var s = c.prepareStatement("SELECT COUNT(*) FROM disciplina_procedimentos WHERE disciplina_id=? AND procedimento_id=?")) {
             s.setLong(1,disciplina); s.setLong(2,procedimento); try (var r=s.executeQuery()) { return r.next() && r.getInt(1)>0; }

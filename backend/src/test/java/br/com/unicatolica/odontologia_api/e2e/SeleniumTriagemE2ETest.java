@@ -5,6 +5,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.time.Duration;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -18,14 +19,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("e2e")
 class SeleniumTriagemE2ETest {
-    @Test void buscaPorPrefixoERegistraTriagem() throws Exception {
+    @Test @DisplayName("TC-E2E-04 - busca dinâmica e registro de triagem") void buscaPorPrefixoERegistraTriagem() throws Exception {
         String run = UUID.randomUUID().toString().replace("-", "");
         String email = "e2e-" + run + "@test.invalid", nome = "E2E " + run;
         String procedimento = "E2E procedimento " + run;
         String prontuario = "E2E" + run.substring(0, 18);
-        String cpf = String.format("%011d", java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L));
+        String cpf = E2ESupport.uniqueValidCpf();
         String senha = "E2e-Sintetico-2026!";
-        try (Connection connection = DriverManager.getConnection(required("DB_URL"), required("DB_USERNAME"), required("DB_PASSWORD"))) {
+        try (Connection connection = DriverManager.getConnection(required("E2E_DB_URL"), required("E2E_DB_USERNAME"), required("E2E_DB_PASSWORD"))) {
             Long userId = null, patientId = null, procedureId = null;
             boolean triagemCriada = false;
             try {
@@ -33,25 +34,21 @@ class SeleniumTriagemE2ETest {
                         nome, email, new BCryptPasswordEncoder().encode(senha), "E2E-" + run);
                 patientId = insert(connection, "INSERT INTO pacientes (nome_completo,cpf,numero_prontuario,data_nascimento,telefone,bairro,cidade) VALUES (?,?,?,DATE '1990-01-01','88999999999','Teste','Teste') RETURNING id", nome, cpf, prontuario);
                 procedureId = insert(connection, "INSERT INTO procedimentos (nome,especialidade,exige_dente,exige_classe) VALUES (?,'Teste',FALSE,FALSE) RETURNING id", procedimento);
-                EdgeOptions options = new EdgeOptions(); options.addArguments("--headless=new", "--disable-gpu", "--no-sandbox", "--window-size=1280,900");
-                EdgeDriver driver = new EdgeDriver(options);
+                EdgeDriver driver = E2ESupport.newDriver();
                 try {
-                    driver.get("http://localhost:5173/");
-                    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(25));
-                    wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[@role='tab' and normalize-space(.)='Secretaria']"))).click();
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[autocomplete='username']"))).sendKeys(email);
-                    driver.findElement(By.cssSelector("input[autocomplete='current-password']")).sendKeys(senha);
-                    driver.findElement(By.cssSelector("button[type='submit']")).click();
-                    wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[contains(.,'Nova triagem')]"))).click();
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[role='dialog'] input[role='combobox']"))).sendKeys(cpf.substring(0, 7));
-                    wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@role='option' and contains(.,'" + nome + "')]"))).click();
-                    var search = driver.findElement(By.cssSelector("[role='dialog'] input[role='combobox']"));
-                    search.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"), org.openqa.selenium.Keys.BACK_SPACE);
-                    search.sendKeys(prontuario.substring(0, 12));
-                    wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@role='option' and contains(.,'" + nome + "')]"))).click();
+                    driver.get(E2ESupport.baseUrl());
+                    WebDriverWait wait = E2ESupport.waitFor(driver);
+                    E2ESupport.login(driver, "Secretaria", email, senha);
+                    E2ESupport.clickButton(driver, "Fila de espera");
+                    E2ESupport.safeClick(driver, By.xpath("//button[normalize-space(.)='Nova triagem']"));
+                    var search = wait.until(ExpectedConditions.visibilityOfElementLocated(
+                            By.cssSelector("[role='dialog'] input[role='combobox']")));
+                    search.sendKeys(cpf);
+                    E2ESupport.safeClick(driver, By.xpath("//*[@role='option' and contains(.,'" + nome + "') and contains(.,'" + cpf + "')]"));
+                    assertTrue(driver.findElement(By.cssSelector("[role='dialog'] input[role='combobox']")).getAttribute("value").contains(cpf));
                     var selection = wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("[role='dialog'] select[required]")));
                     new Select(selection).selectByValue(procedureId.toString());
-                    driver.findElement(By.xpath("//button[contains(.,'Salvar triagem')]")).click();
+                    E2ESupport.safeClick(driver, By.xpath("//button[normalize-space(.)='Salvar triagem']"));
                     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("[role='dialog']")));
                     wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[contains(@class,'toast-confirmacao') and contains(.,'Triagem')]")));
                     try (PreparedStatement check = connection.prepareStatement("SELECT count(*) FROM fila_espera WHERE paciente_id=? AND procedimento_id=?")) {
@@ -63,6 +60,11 @@ class SeleniumTriagemE2ETest {
                 java.util.List<String> errors = new java.util.ArrayList<>();
                 if (patientId != null && procedureId != null)
                     cleanup(connection, errors, "DELETE FROM fila_espera WHERE paciente_id=? AND procedimento_id=?", patientId, procedureId, triagemCriada);
+                if (patientId != null) {
+                    cleanupByPatient(connection, errors,
+                            "DELETE FROM triagem_itens WHERE triagem_id IN (SELECT id FROM triagens WHERE paciente_id=?)", patientId);
+                    cleanupByPatient(connection, errors, "DELETE FROM triagens WHERE paciente_id=?", patientId);
+                }
                 if (patientId != null) cleanup(connection, errors, "DELETE FROM pacientes WHERE id=? AND cpf=?", patientId, cpf, true);
                 if (procedureId != null) cleanup(connection, errors, "DELETE FROM procedimentos WHERE id=? AND nome=?", procedureId, procedimento, true);
                 if (userId != null) cleanup(connection, errors, "DELETE FROM usuarios WHERE id=? AND email=?", userId, email, true);
@@ -76,6 +78,14 @@ class SeleniumTriagemE2ETest {
             int removed = statement.executeUpdate();
             if (required && removed != 1) errors.add(sql);
         } catch (java.sql.SQLException ex) { errors.add(sql + ": " + ex.getSQLState()); }
+    }
+    private static void cleanupByPatient(Connection connection, java.util.List<String> errors, String sql, long patientId) {
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, patientId);
+            statement.executeUpdate();
+        } catch (java.sql.SQLException ex) {
+            errors.add(sql + ": " + ex.getSQLState());
+        }
     }
     private static long insert(Connection connection, String sql, String... values) throws Exception {
         try (var statement = connection.prepareStatement(sql)) {

@@ -3,6 +3,8 @@ from collections import Counter
 from pathlib import Path
 import argparse
 import json
+import re
+from datetime import datetime
 import xml.etree.ElementTree as ET
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
@@ -15,12 +17,52 @@ EXCLUDED = "Fora do escopo: Visão Geral e Avaliação/Satisfação (RF015)."
 FIELDS = ["ID", "Requisito", "Módulo / Tela", "Cenário de Teste", "Pré-condições",
           "Dados de Entrada", "Passos de Execução", "Resultado Esperado", "Resultado Obtido",
           "Status", "Classe / Script Automatizado", "Observações / Ambiente"]
-E2E = {
-    "TS-01": ("RF016", "Login e perfis"), "TS-02": ("RF005", "Cadastro de paciente"),
-    "TS-03": ("RF005/RF006", "Triagem"), "TS-04": ("RF006/RF007", "Fila, vaga e solicitação"),
-    "TS-05": ("RF010", "Falta e reagendamento"), "TS-06": ("RF004/RNF003", "Prontuário e adendo"),
-    "TS-07": ("RF004/RF008/LGPD", "Acesso clínico e metas"), "TS-08": ("RF009", "Comunicação WhatsApp"),
+E2E_REQUIREMENTS = {
+    **{f"{number:02d}": ("RF016", "Autenticacao e controle de acesso") for number in (1, 2, 9, 10, 11, 12)},
+    "03": ("RF005", "Cadastro de pacientes"), "04": ("RF005/RF006", "Triagem e fila de espera"),
+    "05": ("RF006/RF007", "Solicitacoes e agendamento"), "06": ("RF010", "Faltas e reagendamento"),
+    "07": ("RF004/RNF003/LGPD", "Prontuario e evolucao"), "08": ("RF004/RF008/RF009/LGPD", "Privacidade e comunicacao"),
+    "13": ("RF005", "Cadastro de pacientes and persistence"), "14": ("RF005", "Cadastro de pacientes validation"),
+    "15": ("RF007", "Agenda Oficial: filtros da grade semanal"), "16": ("RF006", "Fila de espera: filtros e prioridade"),
+    "17": ("RF010", "Solicitacao clinica: criacao pelo aluno"), "18": ("RF010", "Solicitacao clinica: aprovacao e consulta de status"),
+    "19": ("RF010", "Solicitacao clinica: recusa justificada"), "20": ("RF007", "Agenda Oficial: bloqueio de vaga"),
+    "21": ("RF007", "Agenda Oficial: geracao de turnos semanais"), "22": ("RF007", "Agenda Oficial: persistencia do agendamento"),
+    "23": ("RF007/RF010", "Agenda Oficial: cancelamento e retorno a fila"), "24": ("RF010", "Agenda Oficial: validacao de falta"),
+    "25": ("RF010", "Agenda Oficial: reagendamento"), "26": ("RF004/RNF003/LGPD", "Prontuario: historico e marca d agua"),
+    "27": ("RF004/RNF003", "Prontuario: adendos e assinatura"), "28": ("RF008/RF010", "Encerramento, retorno e painel do Coordenador"),
 }
+
+
+def read_e2e_inventory():
+    pattern = re.compile(r'@DisplayName\("TC-E2E-(\d{2}) - ([^"]+)"\)[\s\S]{0,220}?void\s+(\w+)')
+    inventory = {}
+    for source in sorted((ROOT / "backend" / "src" / "test" / "java").rglob("Selenium*E2ETest.java")):
+        for case_id, title, method in pattern.findall(source.read_text(encoding="utf-8")):
+            if case_id in inventory:
+                raise ValueError(f"Duplicate E2E ID in test sources: TC-E2E-{case_id}")
+            inventory[case_id] = (title, source.stem, method)
+    expected = {f"{number:02d}" for number in range(1, 29)}
+    if set(inventory) != expected:
+        raise ValueError(f"Expected TC-E2E-01..28; missing={sorted(expected - set(inventory))}, extra={sorted(set(inventory) - expected)}")
+    return inventory
+
+
+def read_latest_e2e_results():
+    reports = sorted(REPORTS.glob("TEST-br.com.unicatolica.odontologia_api.e2e.Selenium*E2ETest.xml"))
+    if not reports:
+        return {}, None
+    latest = max(path.stat().st_mtime for path in reports)
+    # Surefire retains XML files for classes omitted by selective runs.
+    current = [path for path in reports if latest - path.stat().st_mtime <= 15 * 60]
+    results = {}
+    for path in current:
+        suite = ET.parse(path).getroot()
+        for case in suite.findall(".//testcase"):
+            key = (case.get("classname", "").rsplit(".", 1)[-1], case.get("name", ""))
+            status = "N??o executado" if case.find("skipped") is not None else (
+                "Falhou" if case.find("failure") is not None or case.find("error") is not None else "Aprovado")
+            results[key] = status
+    return results, max(path.stat().st_mtime for path in current)
 
 
 def requisito(name):
@@ -83,11 +125,14 @@ def workbook(kind, cases, benchmark):
         summary.append(["Ambiente TS-06", "H2 isolado em memória para preservar a imutabilidade dos prontuários no Supabase; triggers e função locais de teste."])
     if kind in ("unitarios", "integracao"):
         summary.append(["Origem dos resultados", "Relatórios JUnit de execuções distintas; a última execução de backend excluiu ProntuarioSupabaseIntegrationTest por decisão da revisão automática. Seus relatórios anteriores, quando presentes, não representam nova execução."])
-    for i, (req, module, scenario, status, source) in enumerate(cases, 1):
-        obtained = {"Aprovado": "Aprovado conforme relatório JUnit", "Falhou": "Falha no relatório JUnit",
-                    "Parcial": "Busca por CPF aprovada; prefixo de prontuário não exercitado",
-                    "Não executado": "Sem resultado de execução"}[status]
-        case_id = source.split(":", 1)[0] if kind == "sistemicos_selenium" else f"{kind[:3].upper()}-{i:04d}"
+    for i, case in enumerate(cases, 1):
+        if kind == "sistemicos_selenium":
+            case_id, req, module, scenario, status, source = case
+        else:
+            req, module, scenario, status, source = case
+            case_id = f"{kind[:3].upper()}-{i:04d}"
+        obtained = {"Aprovado": "Aprovado conforme relatorio JUnit", "Falhou": "Falha conforme relatorio JUnit",
+                    "Parcial": "Busca por CPF aprovada; busca por prefixo do prontuario nao exercitada"}.get(status, "Sem resultado de execucao")
         tab.append([case_id, req, module, scenario,
                     "Consultar código do teste", "Dados definidos no teste", "Executar teste automatizado",
                     "Asserções do teste atendidas", obtained, status, source,
@@ -126,55 +171,17 @@ def main():
     rows = read_reports()
     if not rows["unitarios"] and not rows["integracao"]:
         raise SystemExit("Nenhum relatório JUnit encontrado; execute os testes primeiro.")
-    selenium = [(req, name, name, "Não executado", key + ": Não implementado") for key, (req, name) in E2E.items()]
-    login_reports = [REPORTS / f"TEST-br.com.unicatolica.odontologia_api.e2e.{name}.xml"
-                     for name in ("SeleniumLoginE2ETest", "SeleniumLoginPerfisE2ETest")]
-    if all(path.exists() for path in login_reports):
-        cases = [case for path in login_reports for case in ET.parse(path).getroot().findall(".//testcase")]
-        status = ("Falhou" if any(case.find("failure") is not None or case.find("error") is not None for case in cases)
-                  else "Não executado" if len(cases) < 2 or any(case.find("skipped") is not None for case in cases)
-                  else "Aprovado")
-        selenium[0] = ("RF016", "Login e perfis", "Login inválido, bloqueio 429 e acesso dos três perfis", status,
-                       "TS-01: SeleniumLoginE2ETest + SeleniumLoginPerfisE2ETest")
-    cadastro = REPORTS / "TEST-br.com.unicatolica.odontologia_api.e2e.SeleniumCadastroPacienteE2ETest.xml"
-    if cadastro.exists():
-        cases = ET.parse(cadastro).getroot().findall(".//testcase")
-        status = ("Falhou" if any(case.find("failure") is not None or case.find("error") is not None for case in cases)
-                  else "Não executado" if not cases or any(case.find("skipped") is not None for case in cases)
-                  else "Aprovado")
-        selenium[1] = ("RF005", "Cadastro de paciente", "Cadastro, toast e limpeza da fixture", status,
-                       "TS-02: SeleniumCadastroPacienteE2ETest")
-    triagem = REPORTS / "TEST-br.com.unicatolica.odontologia_api.e2e.SeleniumTriagemE2ETest.xml"
-    if triagem.exists():
-        cases = ET.parse(triagem).getroot().findall(".//testcase")
-        status = ("Falhou" if any(case.find("failure") is not None or case.find("error") is not None for case in cases)
-                  else "Não executado" if not cases or any(case.find("skipped") is not None for case in cases)
-                  else "Aprovado")
-        selenium[2] = ("RF005/RF006", "Triagem", "Busca por prefixo CPF/prontuário e seleção de procedimento", status,
-                       "TS-03: SeleniumTriagemE2ETest")
-    for index, key, cls, scenario in [
-        (3, "TS-04", "SeleniumAgendamentoSolicitacaoE2ETest", "Fila, aprovação de solicitação e agendamento no Supabase"),
-        (4, "TS-05", "SeleniumFaltaE2ETest", "Falta, prioridade na fila e reagendamento no Supabase"),
-        (5, "TS-06", "SeleniumProntuarioH2E2ETest", "Prontuário, evolução imutável e adendo em H2 isolado"),
-    ]:
-        report = REPORTS / f"TEST-br.com.unicatolica.odontologia_api.e2e.{cls}.xml"
-        if report.exists():
-            cases = ET.parse(report).getroot().findall(".//testcase")
-            status = ("Falhou" if any(case.find("failure") is not None or case.find("error") is not None for case in cases)
-                      else "Não executado" if not cases or any(case.find("skipped") is not None for case in cases)
-                      else "Aprovado")
-            req, module = E2E[key]
-            selenium[index] = (req, module, scenario, status, f"{key}: {cls}")
-    privacidade = REPORTS / "TEST-br.com.unicatolica.odontologia_api.e2e.SeleniumPrivacidadeComunicacaoE2ETest.xml"
-    if privacidade.exists():
-        cases = ET.parse(privacidade).getroot().findall(".//testcase")
-        status = ("Falhou" if any(case.find("failure") is not None or case.find("error") is not None for case in cases)
-                  else "Não executado" if not cases or any(case.find("skipped") is not None for case in cases)
-                  else "Aprovado")
-        selenium[6] = ("RF004/RF008/LGPD", "Acesso clínico e metas", "Bloqueio de perfis e metas do aluno", status,
-                       "TS-07: SeleniumPrivacidadeComunicacaoE2ETest")
-        selenium[7] = ("RF009", "Comunicação WhatsApp", "Lembrete 24h fictício e link wa.me", status,
-                       "TS-08: SeleniumPrivacidadeComunicacaoE2ETest")
+    inventory = read_e2e_inventory()
+    e2e_results, e2e_run_time = read_latest_e2e_results()
+    selenium = []
+    for number in range(1, 29):
+        case_id = f"{number:02d}"
+        title, class_name, method = inventory[case_id]
+        requirement, module = E2E_REQUIREMENTS[case_id]
+        status = e2e_results.get((class_name, method), "N??o executado")
+        selenium.append((f"TC-E2E-{case_id}", requirement, module, title, status, f"{class_name}#{method}"))
+    if e2e_run_time is not None:
+        print(f"Relatorios Selenium considerados: {datetime.fromtimestamp(e2e_run_time).strftime('%Y-%m-%d %H:%M')}")
     for kind, cases in [("unitarios", rows["unitarios"]), ("integracao", rows["integracao"]),
                         ("sistemicos_selenium", selenium)]:
         print(workbook(kind, cases, args.benchmark))
