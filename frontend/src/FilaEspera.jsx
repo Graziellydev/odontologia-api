@@ -44,6 +44,7 @@ function FilaEspera({ usuario, onLogout }) {
   const [modalAberto, setModalAberto] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [alocandoId, setAlocandoId] = useState(null);
+  const [pacienteParaAlocar, setPacienteParaAlocar] = useState(null);
   const [erroCadastro, setErroCadastro] = useState("");
   const [menuAberto, setMenuAberto] = useState(false);
   const [telaAtiva, setTelaAtiva] = useState("visao-geral");
@@ -291,10 +292,14 @@ function FilaEspera({ usuario, onLogout }) {
   async function agendarPaciente(paciente) {
     if (alocandoId !== null) return;
     setAviso("");
-    if (!window.confirm(`Alocar ${paciente.nome} e atualizar o status da fila? Essa ação NÃO cria agendamento.`)) {
-      return;
-    }
+    setPacienteParaAlocar(paciente);
+  }
+
+  async function confirmarAlocacao() {
+    const paciente = pacienteParaAlocar;
+    if (!paciente || alocandoId !== null) return;
     setAlocandoId(paciente.id);
+    setPacienteParaAlocar(null);
     try {
       await alocarPaciente(paciente.id);
       mostrarAviso(`Paciente ${paciente.nome} alocado com sucesso.`);
@@ -633,6 +638,25 @@ function FilaEspera({ usuario, onLogout }) {
       </div>
 
       {aviso && <Toast key={aviso} mensagem={aviso} aoFechar={() => setAviso("")} />}
+
+      {pacienteParaAlocar && (
+        <div className="modal-fundo fila-confirmacao-fundo" onMouseDown={(evento) => {
+          if (evento.target === evento.currentTarget) setPacienteParaAlocar(null);
+        }}>
+          <section className="modal fila-confirmacao" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmacao-alocacao" aria-describedby="descricao-confirmacao-alocacao">
+            <div className="modal-cabecalho">
+              <h2 id="titulo-confirmacao-alocacao">Confirmar alocação</h2>
+              <button type="button" aria-label="Fechar" onClick={() => setPacienteParaAlocar(null)}><X size={18} /></button>
+            </div>
+            <p id="descricao-confirmacao-alocacao">{`Alocar ${pacienteParaAlocar.nome} e atualizar o status da fila? `}</p>
+            <p>Essa ação NÃO faz um agendamento automaticamente.</p>
+            <div className="modal-acoes">
+              <button type="button" className="botao-secundario" onClick={() => setPacienteParaAlocar(null)}>Cancelar</button>
+              <button type="button" className="botao-primario" onClick={confirmarAlocacao}>Confirmar alocação</button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {modalAberto && (
         <div className="modal-fundo">

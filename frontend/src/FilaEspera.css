@@ -195,7 +195,7 @@ body {
   border-radius: 8px;
   background: #c94c0e !important;
   color: white !important;
-  min-height: 42px;
+  min-height: 40px;
   padding: 10px 16px;
   font-size: 12px;
   font-weight: 700;
@@ -211,7 +211,7 @@ body {
   padding: 10px 16px;
   border: 1px solid #d7dee5 !important;
   border-radius: 8px;
-  background: #c55117 !important;
+  background: rgb(98 94 94 / 0.63) !important;
   color: #ffffff !important;
   font-size: 12px;
   font-weight: 650;
@@ -219,7 +219,7 @@ body {
   opacity: 1 !important;
   gap: 10px;
 }
-.aplicacao .botao-secundario:hover:not(:disabled) { background: #722c09 !important; }
+.aplicacao .botao-secundario:hover:not(:disabled) { background: rgb(98 94 94 / 0.83) !important; }
 
 /* Indicadores da API */
 .aplicacao .indicadores { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }
@@ -329,7 +329,7 @@ body {
 .aplicacao .modal form textarea { resize: vertical; min-height: 72px; }
 .aplicacao .modal form label:has(input[type="checkbox"]) { flex-direction: row; font-weight: 500; }
 .aplicacao .modal form input[type="checkbox"] { accent-color: #c94c0e; height: 15px; width: 15px; }
-.aplicacao .modal-acoes { display: flex; justify-content: flex-end; align-items: center; gap: 9px; margin-top: 10px; }
+.aplicacao .modal-acoes { display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 10px; }
 .aplicacao .modal-acoes button { min-width: 110px; }
 .aplicacao .fundo-menu { display: none; }
 
@@ -385,3 +385,7 @@ td span.obs-retorno {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.aplicacao .fila-confirmacao-fundo { z-index: 120; }
+.aplicacao .fila-confirmacao { width: min(550px, 100%); }
+.aplicacao .fila-confirmacao > p { margin: 14px 0 20px; color: #647582; font-size: 14px; line-height: 1.6; }
