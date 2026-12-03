@@ -1,18 +1,16 @@
 package br.com.unicatolica.odontologia_api.e2e;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.edge.EdgeDriver;
-import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -20,12 +18,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("e2e")
 class SeleniumAgendamentoSolicitacaoE2ETest {
-    @Test void secretariaAprovaSolicitacaoEAgendaPaciente() throws Exception {
+    @Test @DisplayName("TC-E2E-05 - aprovação e agendamento de solicitação") void secretariaAprovaSolicitacaoEAgendaPaciente() throws Exception {
         String token = UUID.randomUUID().toString().replace("-", "");
         String nome = "E2E paciente " + token, email = "e2e-" + token + "@test.invalid";
         String senha = "E2e-Sintetico-2026!";
         String cpf = String.format("%011d", java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L));
-        try (Connection db = DriverManager.getConnection(required("DB_URL"), required("DB_USERNAME"), required("DB_PASSWORD"))) {
+        try (Connection db = DriverManager.getConnection(required("E2E_DB_URL"), required("E2E_DB_USERNAME"), required("E2E_DB_PASSWORD"))) {
             Long secretaria = null, aluno = null, paciente = null, procedimento = null, disciplina = null;
             Long turma = null, cadeira = null, fila = null, solicitacao = null;
             try {
@@ -42,17 +40,15 @@ class SeleniumAgendamentoSolicitacaoE2ETest {
                 solicitacao = insert(db, "INSERT INTO solicitacoes_pacientes (aluno_id,turma_id,procedimento_id,dente) VALUES (?,?,?,'36') RETURNING id", aluno, turma, procedimento);
                 LocalDate data = LocalDate.now().plusDays(5);
                 insert(db, "INSERT INTO vagas (cadeira_id,data,turno) VALUES (?,?,'MANHA') RETURNING id", cadeira, data);
-                EdgeOptions options = new EdgeOptions(); options.addArguments("--headless=new", "--disable-gpu", "--no-sandbox", "--window-size=1280,900");
-                EdgeDriver driver = new EdgeDriver(options);
+                EdgeDriver driver = E2ESupport.newDriver();
                 try {
-                    var wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-                    driver.get("http://localhost:5173/");
+                    var wait = E2ESupport.waitFor(driver);
+                    driver.get(E2ESupport.baseUrl());
                     wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[@role='tab' and normalize-space(.)='Secretaria']"))).click();
                     wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[autocomplete='username']"))).sendKeys(email);
                     driver.findElement(By.cssSelector("input[autocomplete='current-password']")).sendKeys(senha);
                     driver.findElement(By.cssSelector("button[type='submit']")).click();
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//tbody/tr[td/strong[text()='" + nome + "']]")));
-                    wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//nav//button[normalize-space(.)='Solicitações']"))).click();
+                    E2ESupport.safeClick(driver, By.xpath("//nav//button[normalize-space(.)='Solicitações']"));
                     var row = wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//tr[td/strong[normalize-space(.)='REQ-" + solicitacao + "']]")));
                     var analisar = row.findElement(By.tagName("button"));
                     ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center',inline:'center'})", analisar);
@@ -60,11 +56,13 @@ class SeleniumAgendamentoSolicitacaoE2ETest {
                     wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("input[name='demanda-compativel'][value='" + fila + "']"))).click();
                     driver.findElement(By.xpath("//button[normalize-space(.)='Aprovar e Vincular']")).click();
                     wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@role='dialog']//button[normalize-space(.)='Confirmar aprovação']"))).click();
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[contains(@class,'toast') and contains(.,'aprov')]")));
+                    wait.until(driverRef -> driverRef.findElements(By.cssSelector(".toast-confirmacao[role='status']")).stream()
+                            .anyMatch(toast -> toast.isDisplayed() && toast.getText().contains("Solicitação aprovada e paciente vinculado com sucesso.")));
                     try (var q = db.prepareStatement("SELECT status_solicitacao,paciente_alocado_id,fila_espera_id FROM solicitacoes_pacientes WHERE id=?")) {
                         q.setLong(1, solicitacao); try (var rs = q.executeQuery()) { assertTrue(rs.next()); assertEquals("APROVADO_E_ALOCADO", rs.getString(1)); assertEquals(paciente.longValue(), rs.getLong(2)); assertEquals(fila.longValue(), rs.getLong(3)); }
                     }
-                    wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//nav//button[normalize-space(.)='Agendamentos']"))).click();
+                    E2ESupport.clickButton(driver, "Agenda");
+                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("h1.agenda-titulo")));
                     var form = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("novo-agendamento-form")));
                     var filaSelect = form.findElement(By.xpath(".//label[contains(.,'Paciente da fila')]/select"));
                     final String filaValue = fila.toString();
@@ -81,8 +79,9 @@ class SeleniumAgendamentoSolicitacaoE2ETest {
                     final String alunoValue = aluno + ":" + turma;
                     wait.until(d -> new Select(alunoSelect).getOptions().stream().anyMatch(o -> alunoValue.equals(o.getAttribute("value"))));
                     new Select(alunoSelect).selectByValue(alunoValue);
-                    wait.until(ExpectedConditions.elementToBeClickable(form.findElement(By.cssSelector("button[type=submit]")))).click();
-                    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[contains(@class,'toast') and contains(.,'Agendamento realizado com sucesso')]")));
+                    E2ESupport.safeClick(driver, form.findElement(By.cssSelector("button[type=submit]")));
+                    wait.until(driverRef -> driverRef.findElements(By.cssSelector(".toast-confirmacao[role='status']")).stream()
+                            .anyMatch(toast -> toast.isDisplayed() && toast.getText().contains("Consulta adicionada à agenda com sucesso.")));
                     try (var q = db.prepareStatement("SELECT count(*) FROM consultas WHERE paciente_id=? AND fila_espera_id=? AND status_consulta='AGENDADO'")) {
                         q.setLong(1, paciente); q.setLong(2, fila); try (var rs = q.executeQuery()) { assertTrue(rs.next()); assertEquals(1, rs.getInt(1)); }
                     }
@@ -92,6 +91,10 @@ class SeleniumAgendamentoSolicitacaoE2ETest {
                 if (paciente != null) {
                     clean(db, errors, "DELETE FROM notificacoes_whatsapp WHERE paciente_id=?", paciente);
                     clean(db, errors, "DELETE FROM consulta_historico WHERE consulta_id IN (SELECT id FROM consultas WHERE paciente_id=?)", paciente);
+                    clean(db, errors, "DELETE FROM avaliacoes_satisfacao WHERE consulta_id IN (SELECT id FROM consultas WHERE paciente_id=?)", paciente);
+                    clean(db, errors, "DELETE FROM transferencias_paciente WHERE consulta_origem_id IN (SELECT id FROM consultas WHERE paciente_id=?) OR consulta_destino_id IN (SELECT id FROM consultas WHERE paciente_id=?)", paciente, paciente);
+                    clean(db, errors, "DELETE FROM prontuario_adendos WHERE prontuario_id IN (SELECT id FROM prontuarios WHERE paciente_id=?)", paciente);
+                    clean(db, errors, "DELETE FROM prontuarios WHERE paciente_id=?", paciente);
                     clean(db, errors, "DELETE FROM consultas WHERE paciente_id=?", paciente);
                 }
                 if (solicitacao != null) clean(db, errors, "DELETE FROM solicitacoes_pacientes WHERE id=?", solicitacao);
@@ -110,8 +113,9 @@ class SeleniumAgendamentoSolicitacaoE2ETest {
     private static long insert(Connection db, String sql, Object... values) throws Exception {
         try (var s = db.prepareStatement(sql)) { for (int i=0; i<values.length; i++) s.setObject(i+1, values[i]); try (var rs=s.executeQuery()) { assertTrue(rs.next()); return rs.getLong(1); } }
     }
-    private static void clean(Connection db, ArrayList<String> errors, String sql, long id) {
-        try (var s=db.prepareStatement(sql)) { s.setLong(1,id); s.executeUpdate(); } catch (Exception e) { errors.add(sql + " [id=" + id + "]: " + e.getMessage()); }
+    private static void clean(Connection db, ArrayList<String> errors, String sql, Object... values) {
+        try (var s=db.prepareStatement(sql)) { for (int i=0; i<values.length; i++) s.setObject(i+1,values[i]); s.executeUpdate(); }
+        catch (Exception e) { errors.add(sql + " [SQLState=" + (e instanceof java.sql.SQLException sqlException ? sqlException.getSQLState() : "unknown") + "]"); }
     }
     private static String required(String key) { String value=System.getenv(key); if (value==null || value.isBlank()) throw new IllegalStateException(key + " ausente"); return value; }
 }

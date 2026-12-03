@@ -2,6 +2,7 @@ package br.com.unicatolica.odontologia_api.e2e;
 
 import java.time.Duration;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -16,13 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** TS-01 parcial: credencial fictícia inexistente e bloqueio, sem gravar dados. */
 @Tag("e2e")
 class SeleniumLoginE2ETest {
-    @Test void loginInvalidoEBloqueioDoIdentificadorFicticio() {
-        EdgeOptions options = new EdgeOptions();
-        options.addArguments("--headless=new", "--disable-gpu", "--no-sandbox");
-        EdgeDriver driver = new EdgeDriver(options);
+    @Test @DisplayName("TC-E2E-01 - login inválido de identificador fictício") void loginInvalidoEBloqueioDoIdentificadorFicticio() {
+                EdgeDriver driver = E2ESupport.newDriver();
         try {
-            driver.get("http://localhost:5173/");
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+            driver.get(E2ESupport.baseUrl());
+            WebDriverWait wait = E2ESupport.waitFor(driver);
             String identifier = "e2e-" + UUID.randomUUID() + "@test.invalid";
             var username = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[autocomplete='username']")));
             username.sendKeys(identifier);

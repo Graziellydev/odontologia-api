@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -20,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class SeleniumLoginPerfisE2ETest {
     private record Conta(long id, String email, String perfil, String aba) { }
 
-    @Test void loginValidoNosTresPerfis() throws Exception {
-        String url = required("DB_URL");
-        String username = required("DB_USERNAME");
-        String password = required("DB_PASSWORD");
+    @Test @DisplayName("TC-E2E-02 - login válido nos três perfis") void loginValidoNosTresPerfis() throws Exception {
+        String url = required("E2E_DB_URL");
+        String username = required("E2E_DB_USERNAME");
+        String password = required("E2E_DB_PASSWORD");
         String run = UUID.randomUUID().toString().replace("-", "");
         String syntheticPassword = "E2e-Sintetico-2026!";
         String hash = new BCryptPasswordEncoder().encode(syntheticPassword);
@@ -42,13 +43,11 @@ class SeleniumLoginPerfisE2ETest {
                         }
                     }
                 }
-                EdgeOptions options = new EdgeOptions();
-                options.addArguments("--headless=new", "--disable-gpu", "--no-sandbox");
-                EdgeDriver driver = new EdgeDriver(options);
+                EdgeDriver driver = E2ESupport.newDriver();
                 try {
-                    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+                    WebDriverWait wait = E2ESupport.waitFor(driver);
                     for (Conta conta : contas) {
-                        driver.get("http://localhost:5173/");
+                        driver.get(E2ESupport.baseUrl());
                         driver.manage().deleteAllCookies();
                         driver.executeScript("window.localStorage.clear()");
                         driver.navigate().refresh();

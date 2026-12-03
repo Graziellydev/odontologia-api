@@ -1,5 +1,6 @@
 package br.com.unicatolica.odontologia_api.e2e;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -21,12 +22,13 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("e2e")
 class SeleniumFaltaE2ETest {
     @Test
+    @DisplayName("TC-E2E-06 - falta, prioridade e reagendamento")
     void faltaRetornaPacientePrioritarioEPermiteReagendar() throws Exception {
         String token = UUID.randomUUID().toString().replace("-", "");
         String nome = "E2E " + token, email = "e2e-" + token + "@test.invalid";
         String senha = "E2e-Sintetico-2026!";
         String cpf = String.format("%011d", java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L));
-        try (Connection db = DriverManager.getConnection(required("DB_URL"), required("DB_USERNAME"), required("DB_PASSWORD"))) {
+        try (Connection db = DriverManager.getConnection(required("E2E_DB_URL"), required("E2E_DB_USERNAME"), required("E2E_DB_PASSWORD"))) {
             Long secretaria = null, aluno = null, paciente = null, outroPaciente = null, procedimento = null, disciplina = null;
             Long turma = null, cadeira = null, fila = null, vaga1 = null, vaga2 = null;
             try {
@@ -45,12 +47,10 @@ class SeleniumFaltaE2ETest {
                 vaga1 = insert(db, "INSERT INTO vagas (cadeira_id,data,turno) VALUES (?,CURRENT_DATE,'MANHA') RETURNING id", cadeira);
                 vaga2 = insert(db, "INSERT INTO vagas (cadeira_id,data,turno) VALUES (?,CURRENT_DATE + 1,'MANHA') RETURNING id", cadeira);
                 long consulta = insert(db, "INSERT INTO consultas (paciente_id,aluno_id,turma_id,procedimento_id,vaga_id,fila_espera_id,criado_por_id) VALUES (?,?,?,?,?,?,?) RETURNING id", paciente, aluno, turma, procedimento, vaga1, fila, secretaria);
-                EdgeOptions options = new EdgeOptions();
-                options.addArguments("--headless=new", "--disable-gpu", "--no-sandbox", "--window-size=1280,900");
-                EdgeDriver driver = new EdgeDriver(options);
+                EdgeDriver driver = E2ESupport.newDriver();
                 try {
-                    var wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-                    driver.get("http://localhost:5173/");
+                    var wait = E2ESupport.waitFor(driver);
+                    driver.get(E2ESupport.baseUrl());
                     wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[@role='tab' and normalize-space(.)='Secretaria']"))).click();
                     wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[autocomplete='username']"))).sendKeys(email);
                     driver.findElement(By.cssSelector("input[autocomplete='current-password']")).sendKeys(senha);
