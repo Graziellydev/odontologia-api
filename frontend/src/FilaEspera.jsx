@@ -391,7 +391,7 @@ function FilaEspera({ usuario, onLogout }) {
         <main className="conteudo">
           <div className="cabecalho-pagina">
             <div>
-              <span className="subtitulo">FILA DE PACIENTES</span>
+              <p className="fila-eyebrow">ÁREA DA SECRETARIA</p>
               <h1>Fila de espera</h1>
 
               <p>
@@ -402,14 +402,7 @@ function FilaEspera({ usuario, onLogout }) {
                     : `${pacientes.length} registros retornados pela fila de espera.`}
               </p>
             </div>
-
-
-
-          </div>
-
-
-
-          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16, gap: "10px"}}>
+            <div className="acoes-cabecalho-fila">
             <button
                 className="botao-primario"
                 onClick={() => abrirTriagem()}
@@ -427,6 +420,7 @@ function FilaEspera({ usuario, onLogout }) {
               <RefreshCw size={14} aria-hidden="true" />
               {carregando ? "Atualizando..." : "Atualizar fila"}
             </button>
+            </div>
           </div>
 
           {erroFila && (
@@ -446,18 +440,17 @@ function FilaEspera({ usuario, onLogout }) {
                     : ""
                 }`}
               >
-                <span>{indicador.nome}</span>
+                <span className="nome-indicador">{indicador.nome}</span>
 
                 <strong>{indicador.quantidade}</strong>
 
-                <p>Registros retornados pela API</p>
               </div>
             ))}
           </section>
           )}
 
           <section className="filtros">
-            <div className="campo-busca">
+            <div className="campo-busca fila-busca-paciente">
               <Search size={17} />
 
               <input
@@ -572,7 +565,7 @@ function FilaEspera({ usuario, onLogout }) {
 
                       <td>{paciente.demanda}</td>
 
-                      <td>{paciente.procedimento}</td>
+                      <td><strong>{paciente.procedimento}</strong></td>
 
                       <td className="coluna-classe">{paciente.classe || "-"}</td>
 
@@ -607,20 +600,9 @@ function FilaEspera({ usuario, onLogout }) {
             <div className="rodape-tabela">
               <span>
                 {pacientesFiltrados.length} registros exibidos
-                • consulta à API
               </span>
 
               <span>Página 1 de 1</span>
-            </div>
-          </section>
-
-          <section className="cartao-vaga">
-            <div className="texto-vaga">
-              <h2>Agenda e vagas disponíveis</h2>
-              <p>
-                A consulta à fila está conectada à API. Vagas e agenda ainda
-                dependem da integração com o módulo de agenda da equipe.
-              </p>
             </div>
           </section>
 

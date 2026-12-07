@@ -1,4 +1,4 @@
-import { Bell, LogOut, Menu } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import './ProfileNavigation.css';
 
 const nomesPerfis = {
@@ -35,7 +35,6 @@ export default function Topbar({
         <span className="profile-breadcrumb">{breadcrumb}</span>
       </div>
       <div className="profile-topbar-actions">
-        <Bell className="profile-notification-icon" size={17} strokeWidth={1.8} aria-hidden="true" />
         <span className="profile-current-date">{currentDate}</span>
         <div className="profile-user" title={userName || ''}>
           <span className="profile-avatar" aria-hidden="true">{initial}</span>

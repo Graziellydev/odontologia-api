@@ -12,7 +12,7 @@
   text-align: left;
 }
 
-.prontuario-page { max-width: 1112px; margin: 0 auto; }
+.prontuario-page { max-width: 1112px; margin: 0 auto 0 0; }
 .prontuario-page-heading { margin-bottom: 22px; }
 .prontuario-page-heading h1 { margin: 10px 0 6px; color: #1f2933; font-size: 28px; }
 .prontuario-page-heading > p,

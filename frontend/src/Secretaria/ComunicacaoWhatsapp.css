@@ -9,7 +9,7 @@
   width: 100%;
   min-width: 0;
   min-height: calc(100vh - 69px);
-  padding: 24px clamp(16px, 2.3vw, 36px) 32px;
+  padding: 24px 24px 32px;
   color: var(--cw-ink);
   background: #f7f8fa;
   font-family: inherit;

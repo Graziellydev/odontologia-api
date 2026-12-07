@@ -176,7 +176,9 @@ export default function ValidacaoSolicitacoes({
           >
             <span>{STATUS_LABEL[indicador.status]}</span>
             <strong>{carregando || erro ? "—" : indicador.quantidade}</strong>
-            <small>{erro ? "Consulta indisponível" : carregando ? "Aguardando consulta" : "Registros retornados pela API"}</small>
+            {erro || carregando ? (
+              <small>{erro ? "Consulta indisponível" : "Aguardando consulta"}</small>
+            ) : null}
           </article>
         ))}
       </section>

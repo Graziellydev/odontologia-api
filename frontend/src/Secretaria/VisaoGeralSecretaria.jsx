@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Activity, CalendarDays, CheckCircle2, Clock3, ListOrdered, RefreshCw, Users } from 'lucide-react'
+import { Activity, AlertTriangle, CalendarDays, CheckCircle2, Clock3, ListOrdered, RefreshCw, Users } from 'lucide-react'
 import { listarConsultas } from '../services/agendaService.js'
 import { listarFilaEspera } from '../service/FilaEsperaService.js'
 import { listarSolicitacoesAdministrativas } from '../services/solicitacaoService.js'
@@ -133,7 +133,7 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
     <main className="visao-geral-secretaria" aria-label="Visão geral da Secretaria">
       <header className="vg-cabecalho">
         <div>
-          <span className="vg-eyebrow">VISÃO GERAL</span>
+          <span className="vg-eyebrow">ÁREA DA SECRETARIA</span>
           <h1>{saudacao}</h1>
           <p>Acompanhe o movimento da clínica em {dataLegivel(dataHoje)}.</p>
         </div>
@@ -199,7 +199,7 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
 
           <section className="vg-card vg-disponibilidade" aria-labelledby="vg-disponibilidade-titulo">
             <header className="vg-card-cabecalho">
-              <div><h2 id="vg-disponibilidade-titulo">Disponibilidade por turno</h2><p>Vagas cadastradas para hoje</p></div>
+              <div className="vg-titulo-com-icone"><span className="vg-icone-cartao"><CalendarDays size={17} aria-hidden="true" /></span><div><h2 id="vg-disponibilidade-titulo">Disponibilidade por turno</h2><p>Vagas cadastradas para hoje</p></div></div>
             </header>
             {!erros.grade && dados.grade && totalPorTurno.every((item) => item.total > 0 && item.valido) && <div className="vg-turnos">
               {totalPorTurno.map((item) => <div className="vg-turno" key={item.id}>
@@ -214,9 +214,12 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
         <aside className="vg-coluna-lateral" aria-label="Pendências e prioridade">
           <section className="vg-card vg-atencao" aria-labelledby="vg-atencao-titulo">
             <header className="vg-card-cabecalho">
-              <div className="card-atencao-titulo">
-                <h2 id="vg-atencao-titulo" >Atenção necessária</h2>
-                <p>Pendências de resolução</p>
+              <div className="vg-titulo-com-icone">
+                <span className="vg-icone-cartao vg-icone-atencao"><AlertTriangle size={17} aria-hidden="true" /></span>
+                <div className="card-atencao-titulo">
+                  <h2 id="vg-atencao-titulo">Atenção necessária</h2>
+                  <p>Pendências de resolução</p>
+                </div>
               </div>
             </header>
             {erros.solicitacoes && <p className="vg-erro" role="alert">Solicitações: {erros.solicitacoes}</p>}
@@ -226,7 +229,7 @@ function VisaoGeralSecretaria({ usuario, aoNavegar }) {
           </section>
 
           <section className="vg-card vg-prioridades" aria-labelledby="vg-prioridades-titulo">
-            <header className="vg-card-cabecalho"><div><h2 id="vg-prioridades-titulo">Fila por prioridade</h2><p>Ordem oficial de atendimento</p></div></header>
+            <header className="vg-card-cabecalho"><div className="vg-titulo-com-icone"><span className="vg-icone-cartao"><ListOrdered size={17} aria-hidden="true" /></span><div><h2 id="vg-prioridades-titulo">Fila por prioridade</h2><p>Ordem oficial de atendimento</p></div></div></header>
             {erros.fila && <p className="vg-erro" role="alert">Fila: {erros.fila}</p>}
             {!erros.fila && dados.fila && urgenciasOrdenadas.map((id) => {
               const item = filaPorUrgencia.find((linha) => linha.id === id)

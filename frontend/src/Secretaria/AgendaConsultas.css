@@ -1,15 +1,15 @@
 .agenda-consultas {
   box-sizing: border-box;
-  width: min(100%, 1440px);
-  margin-inline: auto;
-  min-height: 100%;
-  padding: 28px clamp(18px, 3vw, 38px) 40px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   color: #263744;
-  background: #f5f7f9;
+  background: transparent;
 }
 .aplicacao .area-principal > .agendamentos-secretaria {
-  margin-left: 24px;
-  padding: 28px clamp(18px, 3vw, 38px) 40px;
+  margin-left: 0;
+  padding: 28px 24px 40px;
 }
 .agendamentos-cabecalho,.agendamento-tabela-topo,.agendamento-modal-acoes,.agendamento-mensagem header {
 .agenda-consultas *,
@@ -55,6 +55,7 @@
 .agendamento-tabela-scroll { overflow-x: auto; }
 .agenda-consultas table { width: 100%; border-collapse: collapse; text-align: left; }
 .agenda-consultas th { padding: 12px 14px; color: #657887; background: #f7f9fa; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.agenda-consultas thead th { padding-block: 15px; border-bottom: 2px solid #d6e0e6; color: #344b5b; background: #edf2f5; font-size: 11px; font-weight: 800; }
 .agenda-consultas td { padding: 12px 14px; border-top: 1px solid #edf0f2; color: #394e5c; font-size: 12px; white-space: nowrap; }
 .agenda-consultas td strong,.agenda-consultas td small { display: block; }
 .agenda-consultas td small { margin-top: 4px; color: #87949d; font-size: 10px; }
@@ -62,10 +63,34 @@
 .agendamento-status { display: inline-block; border-radius: 20px; padding: 5px 9px; font-size: 10px; font-weight: 700; }
 .agendamento-status.ativo { color: #176d58; background: #e6f5ee; }
 .agendamento-status.cancelado { color: #a44434; background: #fff0ed; }
+.agendamento-status.falta { color: #8b3f17; background: #fff0df; }
 .agendamento-status.finalizado { color: #53687a; background: #edf2f6; }
 .agendamento-acoes { display: flex; gap: 5px; }
 .agendamento-acoes button,.agendamento-fechar { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 0; border-radius: 6px; color: #647987; background: transparent; cursor: pointer; }
 .agendamento-acoes button:hover,.agendamento-fechar:hover { color: #bd4d17; background: #fff0e7; }
+.agenda-consultas .agendamento-tabela-scroll .agendamento-status.ativo { color: #176d58 !important; background: #e6f5ee !important; }
+.agenda-consultas .agendamento-tabela-scroll .agendamento-status.cancelado { color: #a44434 !important; background: #fff0ed !important; }
+.agenda-consultas .agendamento-tabela-scroll .agendamento-status.falta { color: #8b3f17 !important; background: #fff0df !important; }
+.agenda-consultas .agendamento-tabela-scroll .agendamento-status.finalizado { color: #53687a !important; background: #edf2f6 !important; }
+.agenda-consultas .agendamento-tabela-scroll td .agendamento-status {
+  display: inline-flex !important;
+  align-items: center;
+  width: fit-content;
+  min-height: 24px;
+  border-radius: 999px !important;
+  padding: 4px 9px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+.agenda-consultas .agendamento-tabela-scroll td .agendamento-status.ativo { color: #176d58 !important; background: #e6f5ee !important; }
+.agenda-consultas .agendamento-tabela-scroll td .agendamento-status.cancelado { color: #a44434 !important; background: #fff0ed !important; }
+.agenda-consultas .agendamento-tabela-scroll td .agendamento-status.falta { color: #8b3f17 !important; background: #fff0df !important; }
+.agenda-consultas .agendamento-tabela-scroll td .agendamento-status.finalizado { color: #53687a !important; background: #edf2f6 !important; }
+.agenda-consultas .agendamento-tabela-scroll td span.agendamento-status.ativo { color: #176d58 !important; background-color: #e6f5ee !important; border: 1px solid #bfe4d2 !important; }
+.agenda-consultas .agendamento-tabela-scroll td span.agendamento-status.cancelado { color: #a44434 !important; background-color: #fff0ed !important; border: 1px solid #f0c7bf !important; }
+.agenda-consultas .agendamento-tabela-scroll td span.agendamento-status.falta { color: #8b3f17 !important; background-color: #fff0df !important; border: 1px solid #f0d1a9 !important; }
+.agenda-consultas .agendamento-tabela-scroll td span.agendamento-status.finalizado { color: #53687a !important; background-color: #edf2f6 !important; border: 1px solid #d5e0e8 !important; }
+.agenda-consultas .agendamento-tabela-scroll td.agendamento-acoes { display: flex !important; align-items: center; gap: 8px !important; }
 .agendamento-alerta { margin: 0 0 14px; border-radius: 7px; padding: 11px 13px; font-size: 12px; }
 .agendamento-alerta.erro { border: 1px solid #f2c7bd; color: #953e2b; background: #fff2ef; }
 .agendamento-modal-fundo { position: fixed; z-index: 500; inset: 0; display: grid; place-items: center; padding: 18px; background: rgb(20 31 39 / 52%); }
@@ -121,4 +146,102 @@
 .agendamento-whatsapp-acoes a { color: #fff; background: #287252; }
 .agendamento-whatsapp-acoes button:disabled,.agendamento-whatsapp-acoes a[aria-disabled=true] { opacity: .45; pointer-events: none; }
 .agendamento-simulacao-nota { display: block; margin-top: 7px; color: #87949c; font-size: 9px; }
+}
+
+/* Filtros da listagem de consultas: estilo isolado para não afetar outras telas. */
+.agenda-consultas .agenda-consultas-filtros {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) repeat(3, minmax(145px, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 17px;
+  border: 0;
+  border-bottom: 1px solid #edf0f2;
+  border-radius: 0;
+  background: #fff;
+}
+.agenda-consultas .agenda-consultas-filtros > label {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: #596c7a;
+  font-size: 12px;
+  font-weight: 700;
+}
+.agenda-consultas .agendamento-tabela-topo {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding: 12px 17px;
+  border-bottom: 1px solid #edf0f2;
+}
+.agenda-consultas .agendamento-tabela-topo h2 {
+  margin: 0;
+  transform: translateY(2px);
+}
+.agenda-consultas .agenda-consultas-filtros {
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+}
+.agenda-consultas .agenda-consultas-filtros input,
+.agenda-consultas .agenda-consultas-filtros select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid #d8e0e6;
+  border-radius: 6px;
+  color: #304453;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+.agenda-consultas .agenda-consultas-filtros input:focus,
+.agenda-consultas .agenda-consultas-filtros select:focus {
+  border-color: #c9531d;
+  outline: 3px solid rgb(201 83 29 / 13%);
+}
+.agenda-consultas .agenda-consultas-busca {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding-left: 11px;
+  border: 1px solid #d8e0e6;
+  border-radius: 6px;
+  color: #8998a4;
+  background: #fff;
+}
+.agenda-consultas .agenda-consultas-busca:focus-within {
+  border-color: #c9531d;
+  outline: 3px solid rgb(201 83 29 / 13%);
+}
+.agenda-consultas .agenda-consultas-busca input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  padding-left: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  line-height: 24px;
+  transform: translateY(1px);
+}
+@media (max-width: 900px) {
+  .agenda-consultas .agenda-consultas-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .agenda-consultas .agenda-consultas-filtros {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

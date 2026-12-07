@@ -96,7 +96,7 @@ function AgendaSecretaria() {
     <main className="agenda-secretaria">
       <header className="agenda-cabecalho">
         <div>
-          <p className="agenda-eyebrow">SECRETARIA · AGENDA</p>
+          <p className="turnos-eyebrow">ÁREA DA SECRETARIA</p>
           <h1 className="agenda-titulo">Agenda oficial</h1>
           <p className="agenda-subtitulo">Consultas, turnos e cadeiras da clínica-escola.</p>
         </div>

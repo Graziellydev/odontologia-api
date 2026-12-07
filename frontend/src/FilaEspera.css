@@ -168,12 +168,14 @@ body {
 .aplicacao .botao-menu-mobile { display: none; border: 0; background: transparent; color: #52616e; padding: 5px; }
 .aplicacao .conteudo {
   width: 100% !important;
-  max-width: 1480px !important;
-  margin: 0 auto !important;
-  padding: 40px 36px 48px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 28px 24px 40px !important;
   background: transparent !important;
 }
 .aplicacao .cabecalho-pagina { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 28px; }
+.aplicacao .acoes-cabecalho-fila { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 0 0 auto; }
+.aplicacao .cabecalho-pagina .fila-eyebrow { margin: 0 0 5px; color: #d9531e; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; }
 .aplicacao .subtitulo {
   color: #d9531e;
   font-size: 11px;
@@ -233,13 +235,17 @@ body {
 }
 .aplicacao .cartao-indicador.destaque { background: #fff2eb; border-color: #f4d2bf !important; }
 .aplicacao .cartao-indicador span { display: block; font-size: 12px; color: #718491; }
-.aplicacao .cartao-indicador strong { display: block; font-size: 32px; line-height: 1.25; margin-top: 8px; font-weight: 800; color: #253743; }
+.aplicacao .cartao-indicador .nome-indicador { display: block; color: #5f707b; font-size: 11px; font-weight: 700; }
+.aplicacao .cartao-indicador > strong { display: block; margin-top: 6px; color: #26353d; font-size: 26px; line-height: 1; font-weight: 800; }
 .aplicacao .cartao-indicador.destaque strong { color: #c94c0e; }
 .aplicacao .cartao-indicador p { margin: 4px 0 0; font-size: 11px; color: #8799a5; }
 
 /* Filtros */
 .aplicacao .filtros { display: grid; grid-template-columns: minmax(180px, 2.2fr) repeat(3, minmax(120px, 1fr)); gap: 12px; margin-bottom: 19px; }
 .aplicacao .filtros .campo-busca { display: flex; height: 30px; min-height: 43px; gap: 10px; align-items: center; background: #fff; border: 1px solid #dfe5ea; border-radius: 7px; padding: 8px 20px; color: #91a1ad; min-width: 0; }
+.aplicacao .filtros .fila-busca-paciente { height: 40px; min-height: 40px; gap: 8px; padding: 0 11px; border-color: #d8e0e6; border-radius: 6px; }
+.aplicacao .filtros .fila-busca-paciente > svg { align-self: center; }
+.aplicacao .filtros .fila-busca-paciente input { align-self: center; height: 24px !important; line-height: normal; margin: 0; transform: translateY(1px); }
 .aplicacao .filtros .campo-busca > svg { flex: 0 0 auto; }
 .aplicacao .campo-busca input { height: 100% !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; width: 100% !important; min-width: 0; background: transparent !important; color: #314556 !important; }
 .aplicacao .filtros input,

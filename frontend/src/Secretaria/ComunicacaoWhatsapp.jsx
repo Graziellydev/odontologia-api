@@ -7,6 +7,7 @@ import {
   simularRespostaWhatsapp,
 } from '../services/agendaService.js'
 import './ComunicacaoWhatsapp.css'
+import DataBrInput from '../components/DataBrInput.jsx'
 
 const POR_PAGINA = 6
 const TIPOS = {
@@ -269,9 +270,9 @@ function ComunicacaoWhatsapp() {
       {aba === 'mensagens' && <>
         <section className="cw-filters" aria-label="Filtros de notificações">
           <label className="cw-period">Período
-            <span><input aria-label="Data inicial" type="date" value={inicio} onChange={(event) => setInicio(event.target.value)} />
+            <span><DataBrInput aria-label="Data inicial" value={inicio} onChange={setInicio} />
               <span aria-hidden="true">–</span>
-              <input aria-label="Data final" type="date" value={fim} onChange={(event) => setFim(event.target.value)} /></span>
+              <DataBrInput aria-label="Data final" value={fim} onChange={setFim} /></span>
           </label>
           <label>Tipo
             <select value={tipo} onChange={(event) => setTipo(event.target.value)}>

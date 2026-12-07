@@ -203,8 +203,8 @@
 
 .coordenador-content {
   width: min(100%, 1480px);
-  margin: 0 auto;
-  padding: 40px 36px;
+  margin: 0 auto 0 0;
+  padding: 40px 24px;
 }
 
 .coordenador-eyebrow {
@@ -555,8 +555,8 @@ body:has(.coordenador-app) {
 
 .coordenador-content {
   width: min(100%, 1480px);
-  margin: 0 auto;
-  padding: 34px 36px 48px;
+  margin: 0 auto 0 0;
+  padding: 34px 24px 48px;
 }
 
 .coordenador-page-heading {
