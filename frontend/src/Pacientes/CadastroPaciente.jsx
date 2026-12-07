@@ -3,6 +3,7 @@ import axios from "axios";
 import { obterHeadersCsrf } from "../api.js";
 import "./CadastroPaciente.css";
 import Toast from "../Toast.jsx";
+import DataBrInput from "../components/DataBrInput.jsx";
 
 const formularioInicial = {
   nomeCompleto: "",
@@ -193,13 +194,12 @@ function CadastroPaciente({ nomeUsuario, onLogout, integrado = false }) {
                 <label htmlFor="dataNascimento">
                   Data de nascimento *
                 </label>
-                <input
+                <DataBrInput
                   id="dataNascimento"
                   name="dataNascimento"
-                  type="date"
                   value={formulario.dataNascimento}
-                  onChange={atualizarCampo}
-                  max={new Date().toLocaleDateString("en-CA")}
+                  onChange={(dataNascimento) => setFormulario((anterior) => ({ ...anterior, dataNascimento }))}
+                  max={(() => { const hoje = new Date(); return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}` })()}
                   required
                 />
               </div>

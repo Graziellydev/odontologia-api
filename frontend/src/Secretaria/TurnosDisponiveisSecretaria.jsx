@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Lock, RefreshCw, Trash2, Unlock } from 'lucide-react'
 import Toast from '../Toast.jsx'
+import DataBrInput from '../components/DataBrInput.jsx'
 import {
   bloquearTurno,
   desbloquearVaga,
@@ -160,15 +161,14 @@ function TurnosDisponiveisSecretaria({ aoAgendar }) {
     <section className="turnos-secretaria" aria-labelledby="turnos-titulo">
       <header className="turnos-cabecalho">
         <div>
-          <p className="turnos-eyebrow">SECRETARIA · AGENDA</p>
           <h2 id="turnos-titulo">Agenda semanal</h2>
           <p>Consultas, turnos e cadeiras por dia.</p>
         </div>
         <details className="turnos-geracao-menu">
           <summary className="button-gerar-turno"><CalendarDays size={15} /> Gerar turnos</summary>
           <form className="turnos-geracao" onSubmit={gerarPeriodo}>
-            <label>Início<input type="date" required value={periodo.inicio} onChange={(event) => setPeriodo({ ...periodo, inicio: event.target.value })} /></label>
-            <label>Fim<input type="date" required min={periodo.inicio} value={periodo.fim} onChange={(event) => setPeriodo({ ...periodo, fim: event.target.value })} /></label>
+            <label>Início<DataBrInput required value={periodo.inicio} onChange={(inicio) => setPeriodo({ ...periodo, inicio })} /></label>
+            <label>Fim<DataBrInput required min={periodo.inicio} value={periodo.fim} onChange={(fim) => setPeriodo({ ...periodo, fim })} /></label>
             <button className="turnos-botao-principal" type="submit" disabled={gerando || !periodo.inicio || !periodo.fim}>
               {gerando ? 'Gerando…' : 'Confirmar geração'}
             </button>

@@ -10,6 +10,7 @@ import PainelAluno from '../PainelAluno/PainelAluno.jsx';
 import PacientesDoTurno from '../PainelAluno/PacientesDoTurno.jsx';
 import ProntuarioDigital from '../PainelAluno/ProntuarioDigital.jsx';
 import EncerrarAtendimento from '../Retornos/EncerrarAtendimento.jsx';
+import DataBrInput from '../components/DataBrInput.jsx';
 
 const API = '/solicitacoes-pacientes';
 const CATALOGO = '/catalogo-solicitacoes';
@@ -23,6 +24,10 @@ const novoFormulario = () => ({
   dataDesejada: '',
   observacaoSecretaria: ''
 });
+const hojeISO = () => {
+  const hoje = new Date();
+  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+};
 const rotulosStatus = {
   PENDENTE_APROVACAO: 'Pendente de aprovação',
   PENDENTE_FILA: 'Aprovada — aguardando paciente',
@@ -202,7 +207,7 @@ function AplicacaoAluno({ usuario, aoSair }) {
                   </select>
                 </label>
               </div>
-              <label>Data desejada (opcional)<input type="date" min={new Date().toLocaleDateString('en-CA')} value={form.dataDesejada} onChange={e => setForm(f => ({ ...f, dataDesejada: e.target.value }))} /></label>
+              <label>Data desejada (opcional)<DataBrInput min={hojeISO()} value={form.dataDesejada} onChange={dataDesejada => setForm(f => ({ ...f, dataDesejada }))} /></label>
               <label>
                 Observações para a secretaria (opcional)
 

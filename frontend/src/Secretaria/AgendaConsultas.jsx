@@ -14,14 +14,15 @@ import {
 } from '../services/agendaService.js'
 import './AgendaConsultas.css'
 import { listarGradeSemanal } from '../services/VagasService.js'
+import DataBrInput from '../components/DataBrInput.jsx'
 
-const hoje = () => new Date().toLocaleDateString('en-CA')
+const isoLocal = (data) => `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`
+const hoje = () => isoLocal(new Date())
 const maisTarde = (dias) => {
   const data = new Date()
   data.setDate(data.getDate() + dias)
-  return data.toLocaleDateString('en-CA')
+  return isoLocal(data)
 }
-const isoLocal = (data) => `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`
 const semanaInicio = (valor) => {
   const data = new Date(`${valor}T12:00:00`)
   data.setDate(data.getDate() - ((data.getDay() + 6) % 7))
@@ -367,18 +368,17 @@ function AgendaConsultas({ slotInicial, aoLimparSlot, aoAlterar }) {
       {sucesso && <Toast key={sucesso} mensagem={sucesso} aoFechar={() => setSucesso('')} />}
       {erro && <div className="agendamento-alerta erro" role="alert">{erro}</div>}
 
-      <section className="agendamento-filtros" aria-label="Filtros da agenda">
-        <label className="agendamento-pesquisa"><Search size={17} /><input value={pesquisa} onChange={(e) => setPesquisa(e.target.value)} placeholder="Pesquisar paciente" /></label>
-        <label>Data<input type="date" value={filtroData} onChange={(e) => setFiltroData(e.target.value)} /></label>
-        <label>Aluno<select value={filtroAluno} onChange={(e) => setFiltroAluno(e.target.value)}><option value="">Todos</option>{alunosFiltro.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}</select></label>
-        <label>Status<select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)}><option value="">Todos</option><option value="AGENDADO">Agendado</option><option value="CONFIRMADA_24H">Confirmado</option><option value="CANCELADO_SECRETARIA">Cancelado</option><option value="REALIZADO">Realizado</option></select></label>
-      </section>
-
       <section className="agendamento-tabela-card">
         <div className="agendamento-tabela-topo"><h2>Consultas</h2><span>{consultas.length} registros</span></div>
+        <section className="agenda-consultas-filtros" aria-label="Filtros da agenda">
+          <label className="agenda-consultas-filtro-paciente"><span>Paciente</span><span className="agenda-consultas-busca"><Search size={16} aria-hidden="true" /><input value={pesquisa} onChange={(e) => setPesquisa(e.target.value)} placeholder="Pesquisar paciente" /></span></label>
+          <label>Data<DataBrInput value={filtroData} onChange={setFiltroData} /></label>
+          <label>Aluno<select value={filtroAluno} onChange={(e) => setFiltroAluno(e.target.value)}><option value="">Todos</option>{alunosFiltro.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}</select></label>
+          <label>Status<select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)}><option value="">Todos</option><option value="AGENDADO">Agendado</option><option value="CONFIRMADA_24H">Confirmado</option><option value="CANCELADO_SECRETARIA">Cancelado</option><option value="REALIZADO">Realizado</option></select></label>
+        </section>
         <div className="agendamento-tabela-scroll">
           <table>
-            <thead><tr><th>Paciente</th><th>Aluno responsável</th><th>Data</th><th>Turno</th><th>Procedimento</th><th>Status</th><th>Ações</th></tr></thead>
+            <thead><tr><th>Paciente</th><th>Aluno responsável</th><th>Data</th><th>Turno</th><th>Procedimento</th><th>Situação</th><th>Ações</th></tr></thead>
             <tbody>
               {carregando && <tr><td colSpan="7" className="agendamento-vazio">Carregando consultas...</td></tr>}
               {!carregando && !consultas.length && <tr><td colSpan="7" className="agendamento-vazio">Nenhuma consulta encontrada.</td></tr>}
@@ -388,7 +388,7 @@ function AgendaConsultas({ slotInicial, aoLimparSlot, aoAlterar }) {
                   <td><strong>{consulta.paciente}</strong><small>Consulta #{consulta.id}</small></td>
                   <td>{consulta.aluno}</td><td>{dataBR(consulta.data)}</td><td>{turnoBR(consulta.turno)}</td>
                   <td>{consulta.procedimento || consulta.especialidade || '—'}</td>
-                  <td><span className={`agendamento-status ${ativa ? 'ativo' : consulta.status.startsWith('CANCELADO') ? 'cancelado' : 'finalizado'}`}>{consulta.status === 'AGENDADO' ? 'Agendado' : consulta.status === 'CONFIRMADA_24H' ? 'Confirmado' : consulta.status === 'CANCELADO_SECRETARIA' || consulta.status === 'CANCELADO_PACIENTE' ? 'Cancelado' : consulta.status}</span></td>
+                  <td><span className={`agendamento-status ${ativa ? 'ativo' : consulta.status.startsWith('CANCELADO') ? 'cancelado' : consulta.status.startsWith('FALTOU') ? 'falta' : 'finalizado'}`}>{consulta.status === 'AGENDADO' ? 'Agendado' : consulta.status === 'CONFIRMADA_24H' ? 'Confirmado' : consulta.status === 'CANCELADO_SECRETARIA' || consulta.status === 'CANCELADO_PACIENTE' ? 'Cancelado' : consulta.status}</span></td>
                   <td className="agendamento-acoes">
                     <button type="button" title="Ver notificações" onClick={() => abrirNotificacoes(consulta.id)}><Eye size={16} /></button>
                     {ativa && <>
@@ -425,7 +425,7 @@ function AgendaConsultas({ slotInicial, aoLimparSlot, aoAlterar }) {
             {erroFormulario && <div className="agendamento-alerta erro" role="alert">{erroFormulario}</div>}
             <label>Paciente da fila<select required value={form.filaId} onChange={(e) => { setAlunos([]); setDisponibilidade([]); setAlternativas([]); setForm({ filaId: e.target.value, alunoTurma: '', data: '', turno: '', cadeiraId: '' }) }}><option value="">Selecione uma demanda</option>{fila.map((item) => <option key={item.filaEsperaId} value={item.filaEsperaId}>{item.paciente} · {item.procedimento} {item.dente ? `· dente ${item.dente}` : ''} · {item.statusFila === 'ALOCADO' ? 'Vinculado' : 'Aguardando'}</option>)}</select></label>
             <div className="agendamento-grade-campos">
-              <label>Data<input type="date" min={hoje()} max={maisTarde(90)} required value={form.data} onChange={(e) => { setDisponibilidade([]); setAlternativas([]); setAlunos([]); setForm({ ...form, data: e.target.value, alunoTurma: '', cadeiraId: '' }) }} /></label>
+              <label>Data<DataBrInput min={hoje()} max={maisTarde(90)} required value={form.data} onChange={(data) => { setDisponibilidade([]); setAlternativas([]); setAlunos([]); setForm({ ...form, data, alunoTurma: '', cadeiraId: '' }) }} /></label>
               <label>Turno<select required value={form.turno} onChange={(e) => { setDisponibilidade([]); setAlternativas([]); setAlunos([]); setForm({ ...form, turno: e.target.value, alunoTurma: '', cadeiraId: '' }) }}><option value="">Selecione</option><option value="MANHA">Manhã · 08h às 12h</option><option value="TARDE">Tarde · 13h às 17h</option></select></label>
             </div>
             <div className="agendamento-grade-campos">
@@ -452,7 +452,7 @@ function AgendaConsultas({ slotInicial, aoLimparSlot, aoAlterar }) {
         <span className="agenda-consultas-etiqueta">ALTERAR CONSULTA #{remarcando.id}</span><h2>Remarcar consulta</h2>
         <p className="agendamento-atual">{remarcando.paciente} · {dataBR(remarcando.data)} · {turnoBR(remarcando.turno)} · {remarcando.aluno}</p>
         {erroFormulario && <div className="agendamento-alerta erro" role="alert">{erroFormulario}</div>}
-        <div className="agendamento-grade-campos"><label>Nova data<input type="date" min={hoje()} max={maisTarde(90)} required value={novaVaga.data} onChange={(e) => setNovaVaga({ data: e.target.value, turno: '', cadeiraId: '' })} /></label><label>Novo turno<select required disabled={!novaVaga.data} value={novaVaga.turno} onChange={(e) => setNovaVaga({ ...novaVaga, turno: e.target.value, cadeiraId: '' })}><option value="">Selecione</option>{opcoesRemarcacao.map((turno) => <option key={turno} value={turno}>{turnoBR(turno)}</option>)}</select></label></div>
+        <div className="agendamento-grade-campos"><label>Nova data<DataBrInput min={hoje()} max={maisTarde(90)} required value={novaVaga.data} onChange={(data) => setNovaVaga({ data, turno: '', cadeiraId: '' })} /></label><label>Novo turno<select required disabled={!novaVaga.data} value={novaVaga.turno} onChange={(e) => setNovaVaga({ ...novaVaga, turno: e.target.value, cadeiraId: '' })}><option value="">Selecione</option>{opcoesRemarcacao.map((turno) => <option key={turno} value={turno}>{turnoBR(turno)}</option>)}</select></label></div>
         <label>Nova cadeira<select required disabled={!novaVaga.turno} value={novaVaga.cadeiraId} onChange={(e) => setNovaVaga({ ...novaVaga, cadeiraId: e.target.value })}><option value="">Selecione uma cadeira livre</option>{cadeirasRemarcacao.filter((item) => item.turno === novaVaga.turno).map((item) => <option key={item.cadeiraId} value={item.cadeiraId}>Cadeira {item.cadeiraNumero}</option>)}</select></label>
         {novaVaga.data && !opcoesRemarcacao.length && <p className="agendamento-disponivel indisponivel">Sem outros turnos disponíveis nessa data.</p>}
         {!opcoesRemarcacao.length && alternativas.length > 0 && <div className="agendamento-alternativas"><strong>Próximas opções disponíveis</strong><div>{alternativas.map((item) => <button type="button" key={`${item.data}-${item.turno}`} onClick={() => setNovaVaga({ data: item.data, turno: item.turno })}>{dataBR(item.data)} · {turnoBR(item.turno)} ({item.vagasDisponiveis})</button>)}</div></div>}

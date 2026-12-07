@@ -146,9 +146,9 @@ header {
   font-weight: bold;
 }
 .content {
-  padding: 40px;
+  padding: 40px 24px;
   max-width: 1440px;
-  margin: auto;
+  margin: 0 auto 0 0;
 }
 h1 {
   font-size: 29px;
@@ -626,7 +626,7 @@ body,
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 40px;
+  padding: 40px 24px;
 }
 
 .shell h1,

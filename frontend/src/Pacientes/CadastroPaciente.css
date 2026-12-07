@@ -47,8 +47,9 @@
 }
 
 .cadastro-conteudo {
-  width: min(1000px, 90%);
-  margin: 36px auto;
+  width: calc(100% - 48px);
+  max-width: none;
+  margin: 36px 24px;
 }
 
 .cadastro-titulo {
@@ -99,7 +100,7 @@
 
 .cadastro-grade {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 18px;
 }
 
@@ -249,21 +250,12 @@
   }
 
   .cadastro-conteudo {
-    width: 92%;
-    margin: 25px auto;
+    width: calc(100% - 32px);
+    margin: 25px 16px;
   }
 
   .cadastro-formulario {
     padding: 20px 16px;
-  }
-
-  .cadastro-grade {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .campo-completo {
-    grid-column: auto;
   }
 
   .cadastro-acoes {
