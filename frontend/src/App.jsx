@@ -3,9 +3,10 @@ import Login from "./Login/Login.jsx";
 import AplicacaoAluno from "./Aluno/AplicacaoAluno.jsx";
 import FilaEspera from "./FilaEspera.jsx";
 import PainelCoordenador from "./Coordenador/PainelCoordenador.jsx";
+import AccessibilityWidget from "./AccessibilityWidget.jsx";
 import { api } from "./api.js";
 
-function App() {
+function AppContent() {
   const [usuario, setUsuario] = useState(null);
   const [estadoSessao, setEstadoSessao] = useState("verificando");
   const [erroVerificacao, setErroVerificacao] = useState("");
@@ -126,4 +127,11 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <>
+      <AppContent />
+      <AccessibilityWidget />
+    </>
+  );
+}
